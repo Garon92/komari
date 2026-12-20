@@ -79,7 +79,7 @@ Struktura `src/`:
 - `render/` – scény, komáři (sprity), fleky, plácačka, efekty, tma a světla
 - `audio/` – syntetizované zvuky a bzučení
 - `ui/` – HUD, obrazovky (přes kit overlay/dialog)
-- `kit/` – vendorovaný g92 kit (**needitovat**, synchronizuje se `menu/kit/sync.sh`)
+- `kit/` – vendorovaný g92 kit (**needitovat**, synchronizuje se `~/AI/Garon/g92-kit/kit/sync.sh`)
 
 Ladicí háček: `?debug` v URL zpřístupní `window.__komari` (stav hry, `swat(x, y)`, `jump(vlna)`…).
 Skripty `scripts/playtest.mjs`, `scripts/keyboard.mjs`, `scripts/shots.mjs`, `scripts/landscape.mjs` a `scripts/scenes.mjs` hru headless „hrají“ a fotí (playwright-core). Balanční simulace: `BALANCE=1 npx vitest run src/game/balance.test.ts`.
