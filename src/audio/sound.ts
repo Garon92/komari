@@ -54,8 +54,8 @@ const AIR: Record<RoomId, Air> = {
   obyvak: { loops: [['zapas', 0.36, 1, -0.4]], calls: [], every: 9 },
   koupelna: { loops: [], calls: [['kap', 0.34], ['kap', 0.26, 0.86], ['kapka', 0.2]], every: 3.2 },
   loznice: { loops: [['crickets', 0.12, 0.8, 0.6]], calls: [], every: 9 },
-  zahrada: { loops: [['crickets', 0.34, 1, -0.2], ['vitr', 0.13, 0.9]], calls: [['owl', 0.26]], every: 15 },
-  tabor: { loops: [['fire', 0.4, 1, -0.1], ['crickets', 0.2, 0.92, 0.4]], calls: [['frog', 0.16], ['frog', 0.12, 0.86], ['owl', 0.24]], every: 11 },
+  zahrada: { loops: [['crickets', 0.27, 1, -0.2], ['vitr', 0.13, 0.9]], calls: [['owl', 0.26]], every: 15 },
+  tabor: { loops: [['fire', 0.4, 1, -0.1], ['crickets', 0.17, 0.92, 0.4]], calls: [['frog', 0.16], ['frog', 0.12, 0.86], ['owl', 0.24]], every: 11 },
 };
 
 /** What a thing says when it falls, swings or rings. */
@@ -346,7 +346,7 @@ export class Sound {
       return;
     }
     this.play(`sw-${s}`, { gain: e.covered ? 0.56 : 0.72, pan, vary: 0.05, ...o });
-    if (!e.air) this.play(`on-${e.stuff}`, { gain: e.covered ? 0.4 : 0.62, pan, vary: 0.06, ...o });
+    if (!e.air && e.stuff !== 'air') this.play(`on-${e.stuff}`, { gain: e.covered ? 0.4 : 0.62, pan, vary: 0.06, ...o });
   }
 
   /** `combo` climbs up the chord of the music. */
