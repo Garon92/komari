@@ -66,7 +66,7 @@ const THING: Record<string, Said> = {
   hodiny: ['zapraskalo'], zrcadlo: ['zapraskalo', { rate: 0.8 }], radio: ['radio'], budik: ['budik'], kukacky: ['kukacky'], televize: ['televize'], kachna: ['kachna'], kytara: ['kytara'], sampon: ['bouchlo'], papir: ['papir'],
 };
 
-const RUSH: Partial<Record<RoomId, Said>> = { kuchyn: ['drnci', { gain: 0.8 }], obyvak: ['gol', { gain: 0.8 }], koupelna: ['trubky', { gain: 0.8 }], loznice: ['vlak', { gain: 0.85 }], tabor: ['zaby', { gain: 0.8 }] };
+const RUSH: Partial<Record<RoomId, Said>> = { kuchyn: ['drnci', { gain: 0.66 }], obyvak: ['gol', { gain: 0.56 }], koupelna: ['trubky', { gain: 0.66 }], loznice: ['vlak', { gain: 0.7 }], tabor: ['zaby', { gain: 0.66 }] };
 
 /** Middle of the voice of each kind, MIDI; the small and fast ones are higher. No number: they do not buzz. */
 const VOICE: Partial<Record<KindId, number>> = { komar: 65, rychlik: 72, tygrik: 67, nindza: 69, rytir: 60, trubac: 62, zlatak: 76, baron: 45, primadona: 52, kapitan: 48, hrabe: 47, dvojce: 55, kralovna: 43 };
@@ -625,7 +625,7 @@ export class Sound {
     }
     if (sleep.snoring === this.snoring) return;
     this.snoring = sleep.snoring;
-    if (sleep.state !== 'sleep' || n.over) return;
+    if (sleep.state !== 'sleep') return;
     const light = sleep.level / 52;
     if (this.snoring) this.play('snore', { gain: 0.6 - 0.3 * light, rate: Math.max(0.84, Math.min(1.2, 2.1 / (sleep.period * sleep.share))), send: 0.1 });
     else if (light < 1) this.engine.play('fiu', { midi: this.engine.inKey(80), gain: (0.36 - 0.2 * light) * this.closeness, send: 0.2 });

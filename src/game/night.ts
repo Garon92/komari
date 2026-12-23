@@ -7,7 +7,7 @@ import { Rng } from '../core/rng';
 import { GIFT_ORDER, GIFTS, type Falling, type GiftId } from './gifts';
 import { KINDS, type Kind, type KindId } from './kinds';
 import { perch, rayTo, strike, stuffOf, view, type Hit, type P3, type Place, type Ray, type Spot, type Stuff } from './place';
-import { LOUD, Sleep, type Depth } from './sleep';
+import { LOUD, PEEK_AT, Sleep, type Depth } from './sleep';
 import { SWATTERS, type Swatter } from './swatters';
 
 export type V3 = [number, number, number];
@@ -213,7 +213,7 @@ export class Night {
   // ---------------------------------------------------------------- clock
 
   step(dt: number): void {
-    if (this.over && this.endT < 0) return;
+    if (this.over && this.endT < 0) return this.after(dt);
     const slow = this.active.has('hodinky') ? 0.45 : 1;
     this.time += dt;
     for (const [k, v] of this.rest) this.rest.set(k, v - dt);
@@ -243,7 +243,7 @@ export class Night {
     }
     this.helpers(dt);
     for (const b of this.bugs) this.think(b, dt * (b.state === 'down' ? 1 : slow));
-    this.bugs = this.bugs.filter((b) => !(b.state === 'down' && b.t > 2.6) && !(b.state === 'leave' && this.outside(b)));
+    this.sweep();
     this.fall(dt);
     this.schedule(dt);
     if (this.plan.time && !this.over) {
@@ -467,6 +467,25 @@ export class Night {
     const l = Math.hypot(b.p[0] - e[0], b.p[1] - e[1], b.p[2] - e[2]);
     const h = strike(this.place, { from: e, dir: [(b.p[0] - e[0]) / l, (b.p[1] - e[1]) / l, (b.p[2] - e[2]) / l] }, this.gone);
     if (h.at[2] + 0.35 > b.p[2]) b.p[2] += (h.at[2] + 0.35 - b.p[2]) * Math.min(1, dt * 8);
+  }
+
+  private sweep(): void {
+    this.bugs = this.bugs.filter((b) => !(b.state === 'down' && b.t > 2.6) && !(b.state === 'leave' && this.outside(b)));
+  }
+
+  /** It is over: he sleeps on, the last ones sway to the ground and whoever is left goes home. */
+  private after(dt: number): void {
+    const { sleep, score } = this;
+    if (sleep.state === 'sleep') sleep.level = Math.min(sleep.level, PEEK_AT - 12);
+    sleep.step(dt);
+    const { fled } = score;
+    for (const b of this.bugs) {
+      if (b.state !== 'down' && b.state !== 'leave') this.leave(b);
+      this.think(b, dt);
+    }
+    score.fled = fled;
+    this.sweep();
+    this.fall(dt);
   }
 
   private outside(b: Bug): boolean {
@@ -985,7 +1004,7 @@ export class Night {
       f.x = clamp(f.x + Math.cos(f.t * 2.2) * 0.75 * dt, -v.x + 0.5, v.x - 0.5);
       if (f.y < v.lo - 0.4) {
         this.falling.splice(this.falling.indexOf(f), 1);
-        this.ev.push({ t: 'wasted', gift: f });
+        if (!this.over) this.ev.push({ t: 'wasted', gift: f });
       }
     }
   }
