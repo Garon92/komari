@@ -1,8 +1,10 @@
 /** Pictures rendered from the game's own models into one sheet (see lab/icons.ts). */
 import { h } from '../kit/dom';
-import type { GiftId } from '../game/gifts';
-import type { KindId } from '../game/kinds';
-import type { SwatterId } from '../game/swatters';
+import { COLS, ROWS, SHEET, type IconId } from './sheet';
 
-export type IconId = GiftId | KindId | `s-${SwatterId}` | 'hvezda' | 'ticho' | 'boule';
-export const icon = (id: IconId, cls = ''): HTMLElement => h('i', { class: `ico ${cls}`, 'data-i': id, 'aria-hidden': 'true' });
+export type { IconId } from './sheet';
+
+export function icon(id: IconId, cls = ''): HTMLElement {
+  const i = SHEET.indexOf(id);
+  return h('i', { class: `ico ${cls}`, 'aria-hidden': 'true', style: `background-position:${((i % COLS) / (COLS - 1)) * 100}% ${(Math.floor(i / COLS) / (ROWS - 1)) * 100}%` });
+}
