@@ -51,7 +51,7 @@ export class Hud {
   private prize = h('div', { class: 'prize', role: 'status' });
   private entry: { el: HTMLElement; t: number; done: () => void } | null = null;
 
-  constructor(o: { pause: () => void }) {
+  constructor(private o: { pause(): void; sound(name: string): void }) {
     const meter = h('div', { class: 'meter', role: 'meter', 'aria-label': 'Jak lehce táta spí', 'aria-valuemin': 0, 'aria-valuemax': 100 });
     for (let i = 0; i < PIPS; i++) {
       const p = h('i', { style: `--h:${i / (PIPS - 1)}` });
@@ -63,7 +63,7 @@ export class Hud {
     this.count = h('div', { class: 'count' }, icon('komar'), this.left);
     this.el = h(
       'section', { class: 'hud', 'aria-label': 'Hra', 'data-nav': 'off' },
-      h('div', { class: 'hud__top' }, this.slot, h('div', { class: 'hud__mid' }, this.gifts), h('div', { class: 'hud__right' }, h('button', { type: 'button', class: 'round', 'aria-label': 'Pauza', 'data-nav': 'off', onclick: o.pause, html: ICON.pause }), h('div', { class: 'tags' }, this.clock, this.count, h('div', { class: 'score' }, this.points, this.times)))),
+      h('div', { class: 'hud__top' }, this.slot, h('div', { class: 'hud__mid' }, this.gifts), h('div', { class: 'hud__right' }, h('button', { type: 'button', class: 'round', 'aria-label': 'Pauza', 'data-nav': 'off', onclick: () => o.pause(), html: ICON.pause }), h('div', { class: 'tags' }, this.clock, this.count, h('div', { class: 'score' }, this.points, this.times)))),
       this.boss,
       this.card,
       this.prize,
@@ -104,6 +104,7 @@ export class Hud {
     this.prize.replaceChildren(pic, h('b', null, name));
     this.prize.classList.add('is-on');
     this.prizeT = 2.6;
+    this.o.sound('sticker');
   }
 
   private greet(dt: number): void {
@@ -121,6 +122,7 @@ export class Hud {
     this.card.replaceChildren(mug(id), h('span', null, h('small', null, k.tame ? 'Host' : 'Nový záporák!'), h('b', null, k.name), h('span', null, k.tip)));
     this.card.classList.add('is-on');
     this.meetT = 4.6;
+    this.o.sound('meet');
   }
 
   /** The night stops and somebody important walks in. */

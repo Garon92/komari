@@ -139,6 +139,7 @@ export function loznice(size: Size): RoomSet {
     eyes.position.y = blink ? 0.28 : 0;
     train.value = mood.rush > 0 ? train.value + dt * 3.4 : wx - ww;
     express.visible = mood.rush > 0;
+    s.tremble(t, mood.rush * 0.6);
   });
   return s.done(
     'loznice',

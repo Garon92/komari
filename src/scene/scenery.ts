@@ -155,6 +155,15 @@ export class Scenery {
     return this;
   }
 
+  /** Everything loose rattles along with a fridge, a pipe or a train. What already moves has its own worries. */
+  tremble(t: number, k: number): void {
+    for (const { node, home, on } of this.movers.values()) {
+      if (on || !node.visible) continue;
+      node.position.set(home.x + Math.sin(t * 63 + home.y) * 0.022 * k, home.y + Math.abs(Math.sin(t * 47 + home.x * 3)) * 0.04 * k, home.z);
+      node.rotation.z = Math.sin(t * 55 + home.x * 2) * 0.045 * k;
+    }
+  }
+
   done(id: string, dad: Dad, light: RoomLight, ear: P3, o: { echo?: number; wall?: Stuff; ground?: Stuff } = {}): RoomSet {
     if (this.cast.length) this.mesh(this.cast.splice(0));
     if (this.far.length) this.mesh(this.far.splice(0), {}, this.root, false);

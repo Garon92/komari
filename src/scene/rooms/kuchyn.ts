@@ -80,11 +80,12 @@ export function kuchyn(size: Size): RoomSet {
   s.back(at(P.rail(2.1, '#c9d2e3'), { x: px, y: py }));
   for (const [id, g, dx, c] of pots) s.loose(id, 'metal', [px + dx, py, 0.17], id === 'nabera' ? [box(0, -0.6, 0.05, 0.28, 0.8, 0.2)] : [orb(c[0], c[1], c[2] - 0.12, 0.38)], g, { how: 'swing', noise: 6, word: id === 'nabera' ? 'CINK!' : 'BONG!' });
 
-  // fridge with children's drawings
+  // fridge with children's drawings; when its motor starts, the whole kitchen knows
+  const fridge = s.group();
   if (!tall) {
     const fx = right - 1.05;
-    s.solid('lednice', 'metal', [box(fx, 2.25, 0.62, 1.9, 4.3, 1.25)], at(P.fridge(1.9, 4.1, 1.2, '#a5e0d4'), { x: fx, z: 0.62 }));
-    s.put(at(P.drawing(0.72, 0.54, 0), { x: fx + 0.25, y: 2.05, z: 1.25, rz: 0.08 }), at(P.drawing(0.62, 0.5, 1), { x: fx + 0.3, y: 3.42, z: 1.25, rz: -0.07 }), at(P.magnet('#ff5a5a'), { x: fx + 0.2, y: 2.29, z: 1.26 }), at(P.magnet('#ffd23e'), { x: fx + 0.32, y: 3.64, z: 1.26 }), at(P.magnet('#4f7de0', 0.075), { x: fx - 0.2, y: 3.2, z: 1.26 }));
+    s.solid('lednice', 'metal', [box(fx, 2.25, 0.62, 1.9, 4.3, 1.25)]);
+    s.mesh([...at(P.fridge(1.9, 4.1, 1.2, '#a5e0d4'), { x: fx, z: 0.62 }), ...at(P.drawing(0.72, 0.54, 0), { x: fx + 0.25, y: 2.05, z: 1.25, rz: 0.08 }), ...at(P.drawing(0.62, 0.5, 1), { x: fx + 0.3, y: 3.42, z: 1.25, rz: -0.07 }), ...at(P.magnet('#ff5a5a'), { x: fx + 0.2, y: 2.29, z: 1.26 }), ...at(P.magnet('#ffd23e'), { x: fx + 0.32, y: 3.64, z: 1.26 }), ...at(P.magnet('#4f7de0', 0.075), { x: fx - 0.2, y: 3.2, z: 1.26 })], {}, fridge);
     s.loose('radio', 'wood', [fx + 0.1, 4.2, 0.7], [box(0, 0.28, 0, 0.95, 0.56, 0.32)], P.radio('#ff6b57'), { how: 'wobble', noise: 10, word: 'CHRR…' });
   } else {
     const sy = 4.55;
@@ -125,7 +126,9 @@ export function kuchyn(size: Size): RoomSet {
     const now = new Date();
     h1.rotation.z = -((now.getHours() % 12) + now.getMinutes() / 60) * (Math.PI / 6);
     h2.rotation.z = -now.getMinutes() * (Math.PI / 30);
-    lamp.rotation.z = Math.sin(t * 0.7) * 0.015 + mood.snore * Math.sin(t * 23) * 0.006;
+    lamp.rotation.z = Math.sin(t * 0.7) * 0.015 + mood.snore * Math.sin(t * 23) * 0.006 + mood.rush * Math.sin(t * 31) * 0.012;
+    fridge.position.set(Math.sin(t * 58) * 0.03 * mood.rush, Math.abs(Math.sin(t * 41)) * 0.03 * mood.rush, 0);
+    s.tremble(t, mood.rush);
     const b = mood.breath;
     back.scale.set(1 + 0.015 * b, 1 + 0.07 * b, 1 + 0.03 * b);
     head.position.y = th + 0.6 + 0.035 * b;

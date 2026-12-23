@@ -15,7 +15,7 @@ import type { Depth } from './game/sleep';
 import { earned, stickerById, STICKERS, type Sticker } from './game/stickers';
 import { recordActivity } from './kit/activity';
 import { GameUi } from './kit/game/ui';
-import { getSettings, prefersReducedMotion, subscribeSettings } from './kit/settings';
+import { prefersReducedMotion, subscribeSettings } from './kit/settings';
 import { Play } from './play';
 import { Theatre } from './scene/theatre';
 import { AlbumScreen, type AlbumTab } from './ui/album';
@@ -80,7 +80,7 @@ export class App {
     const canvas = root.querySelector('canvas')!;
     this.theatre = new Theatre(canvas, (dt) => this.frame(dt));
     this.ui = new GameUi({ app: 'komari', root, sound: (n) => this.sound.ui(n), outMs: 300 });
-    this.hud = new Hud({ pause: () => this.pause() });
+    this.hud = new Hud({ pause: () => this.pause(), sound: (n) => this.sound.ui(n) });
     canvas.after(this.words.el);
     root.append(this.veil.el);
     const { ui, save } = this;
@@ -266,7 +266,7 @@ export class App {
   private music(): void {
     const { current, covered } = this.ui;
     const { mode, room, night } = this.job;
-    this.sound.scene({ page: current ?? 'title', room: current === 'noc' ? this.card.at.room : current === 'hra' ? this.room : room, mode, boss: mode === 'dum' && !!bossOf(roomDef(room).nights[night]?.boss), covered });
+    this.sound.scene({ page: current ?? 'title', room: current === 'noc' ? this.card.at.room : current === 'hra' ? this.room : room, mode, boss: mode === 'dum' ? bossOf(roomDef(room).nights[night]?.boss) : null, covered });
   }
 
   private watch(): void {
@@ -279,10 +279,7 @@ export class App {
       else if (a === 'back') ui.back();
       else ui.move(way[a]);
     };
-    document.addEventListener('visibilitychange', () => {
-      if (document.hidden) this.pause(true);
-      this.sound.sleep(document.hidden);
-    });
+    document.addEventListener('visibilitychange', () => document.hidden && this.pause(true));
     subscribeSettings(() => this.motion());
     window.addEventListener('hashchange', () => ui.current !== 'hra' && this.hash());
     new ResizeObserver(() => {
@@ -297,7 +294,6 @@ export class App {
 
   private motion(): void {
     this.words.calm = prefersReducedMotion();
-    this.sound.tune(getSettings());
   }
 
   /** garon.cz/komari/#album, #dum, #rezimy, #koupelna */
@@ -451,7 +447,6 @@ export class App {
       this.fresh.push(st);
       if (this.ui.current !== 'hra') continue;
       this.hud.award(sticker(st), st.name);
-      this.sound.ui('sticker');
     }
   }
 

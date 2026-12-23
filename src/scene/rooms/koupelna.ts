@@ -107,7 +107,9 @@ export function koupelna(size: Size): RoomSet {
   const cx = tall ? right - 0.28 : right - 0.75;
   const pipe = tall ? right - 0.95 : right - 1.75;
   const ry = tall ? 4.5 : 4.35;
-  s.put(tone(worm([[pipe, 1.8, 0.1], [pipe, ry - 0.1, 0.1], [pipe, ry + 0.2, 0.25], [pipe, ry + 0.16, 0.8]], [0.045], 26, 9), '#d5dcec', { shine: 0.9, part: 'pipe' }), tone(place(tube(0.07, 0.26, 0.2, 20), { x: pipe, y: ry + 0.03, z: 0.85, rx: 0.25 }), '#d5dcec', { shine: 0.9, part: 'rose' }));
+  const plumbing = s.mesh([tone(worm([[pipe, 1.8, 0.1], [pipe, ry - 0.1, 0.1], [pipe, ry + 0.2, 0.25], [pipe, ry + 0.16, 0.8]], [0.045], 26, 9), '#d5dcec', { shine: 0.9, part: 'pipe' }), tone(place(tube(0.07, 0.26, 0.2, 20), { x: pipe, y: ry + 0.03, z: 0.85, rx: 0.25 }), '#d5dcec', { shine: 0.9, part: 'rose' })]);
+  // air in the pipes: the shower coughs up what was left in it
+  const spit = Array.from({ length: 9 }, () => s.mesh(tone(place(ball(0.055, 2), { sy: 1.5 }), '#8fe0ff', { glow: 0.3 }), {}, s.root, false));
   s.solid('sprcha', 'metal', [orb(pipe, ry + 0.05, 0.85, 0.26)]);
   const curtainW = tall ? 0.95 : 1.7;
   const curtainTop = tall ? 5.0 : top + 0.2;
@@ -122,6 +124,13 @@ export function koupelna(size: Size): RoomSet {
   });
   s.tick((_dt, t, mood) => {
     const b = mood.breath;
+    plumbing.position.set(Math.sin(t * 61) * 0.028 * mood.rush, Math.sin(t * 43) * 0.02 * mood.rush, 0);
+    s.tremble(t, mood.rush);
+    spit.forEach((d, i) => {
+      const k = (t * 1.7 + i * 0.37) % 1;
+      d.visible = mood.rush > 0.3 && k < 0.9;
+      d.position.set(pipe + 0.42 * Math.sin(i * 2.4) * k, ry - 0.1 - 4.6 * k * k, 0.95 + 0.4 * k * (0.5 + Math.cos(i * 1.7)));
+    });
     chest.scale.set(1 + 0.02 * b, 1 + 0.07 * b, 1 + 0.03 * b);
     head.position.y = bh + 0.86 + 0.04 * b;
     head.rotation.x = mood.snore * Math.sin(t * 41) * 0.006;

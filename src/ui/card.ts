@@ -1,7 +1,7 @@
 /** One night before it starts: what it is about, what can be won, what to slap with. */
 import type { Save } from '../core/storage';
 import { roomDef, type RoomId } from '../game/house';
-import type { KindId } from '../game/kinds';
+import type { BossId } from '../game/kinds';
 import { bits, GOALS, maskOf, nightOpen, won, type At } from '../game/progress';
 import { DEPTHS, type Depth } from '../game/sleep';
 import { swatterById } from '../game/swatters';
@@ -15,8 +15,8 @@ export const GOAL_TEXT: readonly { icon: IconId; text: string }[] = [
   { icon: 'boule', text: 'Bez štípance' },
   { icon: 'oko', text: 'Ať táta neotevře oko' },
 ];
-const BOSS: Record<string, KindId> = { B: 'baron', P: 'primadona', C: 'kapitan', H: 'hrabe', D: 'dvojce', Q: 'kralovna' };
-export const bossOf = (letters?: string): KindId | null => (letters ? BOSS[letters[0]!]! : null);
+const BOSS: Record<string, BossId> = { B: 'baron', P: 'primadona', C: 'kapitan', H: 'hrabe', D: 'dvojce', Q: 'kralovna' };
+export const bossOf = (letters?: string): BossId | null => (letters ? BOSS[letters[0]!]! : null);
 
 export class NightCard {
   readonly el: HTMLElement;

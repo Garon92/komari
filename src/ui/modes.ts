@@ -53,11 +53,11 @@ export class ModesScreen {
     this.row.replaceChildren(
       ...(Object.keys(MODES) as Id[]).map((m) => {
         const open = m !== 'rano' || done >= FROM;
-        const why = `Otevře se po ${FROM} nocích v domě.`;
+        const why = `Otevře se po ${FROM} nocích`;
         return panel(
           `mode mode--${m} ${open ? '' : 'is-locked'}`,
           [h('picture', null, h('source', { media: '(max-aspect-ratio: 1/1)', srcset: picture(`rezim-${m}-siroky`) }), h('img', { src: picture(`rezim-${m}`), alt: '', decoding: 'async', draggable: 'false' })), h('span', { class: 'mode__text' }, h('b', null, MODES[m].name), h('span', null, MODES[m].line), h('span', { class: 'cap mode__best' }, open ? best[m] : why)), open ? null : h('span', { class: 'mode__lock', html: ICON.lock })],
-          { 'data-focus': m === 'minuta', 'data-sound': open ? 'go' : 'no', onclick: () => (open ? o.play(m, this.room) : o.locked(why)) },
+          { 'data-focus': m === 'minuta', 'data-sound': open ? 'go' : 'no', onclick: () => (open ? o.play(m, this.room) : o.locked(`${why} v domě.`)) },
           'button',
         );
       }),

@@ -3,7 +3,7 @@ import type { Sound } from './audio/sound';
 import type { Input } from './core/input';
 import { GIFTS } from './game/gifts';
 import type { RoomDef } from './game/house';
-import type { KindId } from './game/kinds';
+import type { BossId, KindId } from './game/kinds';
 import { Night, type Bug, type Ev, type Plan } from './game/night';
 import type { Hit, Ray } from './game/place';
 import { swatterById, type SwatterId } from './game/swatters';
@@ -220,7 +220,7 @@ export class Play {
     const now = s.snoring;
     if (now === this.snored) return;
     this.snored = now;
-    if (s.state !== 'sleep' || this.ended) return;
+    if (s.state !== 'sleep' || this.ended || this.hold.size) return;
     const [x, y] = this.th.onPage(this.th.mouth);
     const k = this.th.size.tall ? 0.6 : 1;
     if (now) this.words.say('CHRRRR', { kind: 'snore', x: x + 0.1, y: y - 0.05 * k, tilt: -14, ms: s.period * 1000 * 0.46 });
@@ -435,7 +435,7 @@ export class Play {
         break;
       }
       case 'boss':
-        sound.boss(e.bug.kind.id);
+        sound.boss(e.bug.kind.id as BossId);
         // the twins walk in together
         if (this.hold.has('boss')) break;
         this.hold.add('boss');
