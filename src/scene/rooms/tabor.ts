@@ -107,12 +107,8 @@ export function tabor(size: Size): RoomSet {
   s.spot('ucho', 'ucho', [dx + 0.32, dy + 0.94, dz + 0.1], [0.4, 0.9, 0.2]);
   s.spot('celo', 'čelo', [dx - 0.32, dy + 0.62, dz + 0.5], [-0.5, 0.5, 0.7]);
 
-  // guitar and backpack
   if (!tall) {
     s.loose('kytara', 'wood', [right - 1.02, 0, 1.75], [box(0, 0.5, 0, 0.8, 1.0, 0.3), box(0.1, 1.5, 0, 0.26, 1.1, 0.2)], at(P.guitar(), { rz: -0.1, ry: -0.2 }), { how: 'wobble', noise: 18, word: 'BRNK!' });
-    const bx = left + 1.72;
-    s.put(at(P.backpack(), { x: bx, z: 3.2, ry: 0.35, s: 0.95 }));
-    s.solid('batoh', 'soft', [box(bx, 0.68, 3.2, 0.95, 1.4, 0.7)]);
   } else {
     s.loose('kytara', 'wood', [right - 0.5, 0, 1.75], [box(0, 0.5, 0, 0.8, 1.0, 0.3), box(0, 1.5, 0, 0.24, 1.1, 0.2)], at(P.guitar(), { rz: 0.1, s: 0.95 }), { how: 'wobble', noise: 18, word: 'BRNK!' });
   }

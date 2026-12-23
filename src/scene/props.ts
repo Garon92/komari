@@ -617,14 +617,3 @@ export function frog(color = '#6cc04a'): G[] {
     ...pair((s) => tone(place(ball(0.055, 2), { x: s * 0.13, y: 0.02, z: 0.2, sx: 1.3, sy: 0.5 }), color, { part: `toe${s}` })),
   ];
 }
-
-export function backpack(): G[] {
-  return [
-    tone(place(cushion(0.95, 1.15, 0.6, 0.25), { y: 0.58 }), '#d9653b', { part: 'pack' }),
-    tone(place(cushion(0.98, 0.42, 0.66, 0.3), { y: 1.05, z: 0.02 }), '#b04a2a', { part: 'lid' }),
-    tone(place(cushion(0.6, 0.45, 0.3, 0.3), { y: 0.4, z: 0.34 }), '#b04a2a', { part: 'pocket' }),
-    ...pair((s) => tone(place(plank(0.07, 0.42, 0.03, 0.01), { x: s * 0.2, y: 0.8, z: 0.36 }), '#ffd23e')),
-    tone(place(tube(0.17, 0.17, 1.15, 18), { y: 1.32, rz: Math.PI / 2 }), '#4f7de0', { part: 'mat' }),
-    ...pair((s) => tone(place(disc(0.1, 16), { x: s * 0.576, y: 1.32, ry: (s * Math.PI) / 2 }), '#a5c0ff')),
-  ];
-}
