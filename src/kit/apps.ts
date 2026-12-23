@@ -101,8 +101,8 @@ export const APPS: readonly G92App[] = [
   {
     id: 'spojovacka',
     name: 'Spojovačka',
-    tagline: 'Spoj tři stejné',
-    description: 'Prohazuj barevné tvary, skládej řady a odpal rakety a bomby.',
+    tagline: 'Zašij, co sežrali moli',
+    description: 'Moli sežrali babiččinu deku. Spojuj knoflíky, zašívej díry a vrať na ni celý svět.',
     category: 'play',
     accent: '#f59e0b',
     icon: ICONS.spojovacka,
