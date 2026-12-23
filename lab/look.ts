@@ -4,7 +4,7 @@ import { box, clock, place, weld } from '../src/kit/game/three';
 import { Dad, foot, hand, limb, type Cap } from '../src/scene/dad';
 import { GLASS } from '../src/scene/glass';
 import { ink, press as inks, tone } from '../src/scene/ink';
-import { bodyOf, wingMaterial, wingsOf, type KindId } from '../src/scene/mosquito';
+import { bodyOf, helmetOf, wingMaterial, wingsOf, type LookId } from '../src/scene/mosquito';
 import { Press } from '../src/scene/press';
 import { fist, swatterOf, type SwatterId } from '../src/scene/swatter';
 
@@ -60,7 +60,7 @@ if (what === 'tata') {
   mesh(weld(foot()), -3.7, 0.4).rotation.set(-1.1, 0.4, 0);
 }
 if (what === 'komari') {
-  const ids: KindId[] = ['komar', 'rychlik', 'tygrik', 'nindza', 'rytir', 'trubac', 'zlatak', 'kralovna', 'svetluska'];
+  const ids: LookId[] = q.has('bossove') ? ['baron', 'primadona', 'kapitan', 'hrabe', 'dvojce', 'dvojce2', 'kralovna'] : ['komar', 'rychlik', 'tygrik', 'nindza', 'rytir', 'trubac', 'zlatak', 'kralovna', 'svetluska'];
   const w = wingMaterial();
   ids.forEach((id, i) => {
     const g = new THREE.Group();
@@ -74,6 +74,7 @@ if (what === 'komari') {
     const ww = new THREE.Mesh(wingsOf(id), w);
     ww.layers.set(GLASS);
     g.add(b, ww);
+    if (id === 'rytir') g.add(new THREE.Mesh(helmetOf(), m));
     scene.add(g);
     spin.push(g);
   });

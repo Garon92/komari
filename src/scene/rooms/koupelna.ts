@@ -4,6 +4,7 @@ import { ball, box as cube, disc, place, tube } from '../../kit/game/three/paint
 import type { Size } from '../../game/place';
 import { Dad, foot, hand, SKIN, torso } from '../dad';
 import { rod, worm, type G } from '../forms';
+import { glass } from '../glass';
 import { tone } from '../ink';
 import * as P from '../props';
 import { at, box, orb, Scenery, type RoomSet } from '../scenery';
@@ -116,8 +117,7 @@ export function koupelna(size: Size): RoomSet {
 
   // steam
   const puffs = [0, 1, 2, 3, 4].map((i) => {
-    const m = s.mesh(tone(place(ball(0.55 + 0.14 * (i % 3), 3), { sx: 1.5 }), '#ffffff', { glow: 0.6 }), { veil: 0.3, quiet: true, sway: 'transformed += normal * 0.08 * sin(uTime * 1.3 + position.x * 5.0 + position.y * 3.0);' }, s.root, false);
-    m.receiveShadow = false;
+    const m = s.mesh(tone(place(ball(0.55 + 0.14 * (i % 3), 3), { sx: 1.5 }), '#ffffff', { glow: 0.6 }), glass({ alpha: 0.85, dots: 0.36, sway: 'transformed += normal * 0.08 * sin(uTime * 1.3 + position.x * 5.0 + position.y * 3.0);' }));
     return m;
   });
   s.tick((_dt, t, mood) => {
@@ -154,7 +154,7 @@ export function koupelna(size: Size): RoomSet {
       moon: { to: [-0.3, 0.62, -0.72], color: '#8fb4ff', win: [wx, wy, ww / 2, wh / 2], at: 0 },
     },
     [hx - 0.4, bh + 1.0, bz + 0.3],
-    { echo: 1.3, wall: 'tile', ground: 'tile' },
+    { echo: 1.15, wall: 'tile', ground: 'tile' },
   );
 }
 

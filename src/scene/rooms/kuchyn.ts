@@ -3,6 +3,7 @@ import { box as cube, place, ring, tube } from '../../kit/game/three/paint';
 import type { P3, Size } from '../../game/place';
 import { Dad, hand, limb, pyjamas, torso } from '../dad';
 import { worm, type G } from '../forms';
+import { glass } from '../glass';
 import { tone } from '../ink';
 import * as P from '../props';
 import { at, box, orb, Scenery, type RoomSet } from '../scenery';
@@ -117,7 +118,7 @@ export function kuchyn(size: Size): RoomSet {
   s.things.push({ id: 'lampa', stuff: 'metal', shapes: [orb(lx, lampY - drop - 0.45, 1.7, 0.55)], bare: false });
 
   // steam over the mug
-  const steam = s.mesh([tone(worm([[0, 0, 0], [0.06, 0.16, 0], [-0.05, 0.34, 0], [0.04, 0.52, 0]], [0.035, 0.03, 0.02, 0.004], 14, 6), '#ffffff', { glow: 0.8 })], { veil: 0.45, quiet: true, sway: 'transformed.x += 0.05 * sin(uTime * 2.2 + position.y * 9.0) * position.y * 3.0;' }, s.root, false);
+  const steam = s.mesh([tone(worm([[0, 0, 0], [0.06, 0.16, 0], [-0.05, 0.34, 0], [0.04, 0.52, 0]], [0.035, 0.03, 0.02, 0.004], 14, 6), '#ffffff', { glow: 0.8 })], glass({ alpha: 0.9, dots: 0.62, sway: 'transformed.x += 0.05 * sin(uTime * 2.2 + position.y * 9.0) * position.y * 3.0;' }));
   steam.position.set(tx - tw / 2 + 0.55, th + 0.42, tz + 0.42);
 
   s.tick((_dt, t, mood) => {

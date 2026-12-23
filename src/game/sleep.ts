@@ -13,12 +13,12 @@ export const DEPTHS: Record<Depth, { name: string; line: string; k: number }> = 
 };
 
 /** Noise of a slap that lands on something. */
-export const LOUD: Record<Stuff, number> = { air: 4, wall: 9, tile: 10, wood: 10, metal: 18, glass: 13, china: 14, soft: 4, paper: 4, plant: 5, water: 6, skin: 38 };
+export const LOUD: Record<Stuff, number> = { air: 5.5, wall: 13, tile: 14, wood: 14, metal: 24, glass: 17, china: 18, soft: 6, paper: 6, plant: 8, water: 8, skin: 40 };
 
 export const PEEK_AT = 70;
 export const GRACE = 0.55;
 export const WATCH = 2.1;
-/** share of the breath that is a snore */
+/** usual share of the breath that is a snore */
 export const SNORE = 0.46;
 
 export type SleepState = 'sleep' | 'peek' | 'awake';
@@ -43,28 +43,30 @@ export class Sleep {
     public depth: Depth = 'normal',
     /** how sensitive he is on this night */
     public ear = 1,
+    /** share of the breath that is a snore */
+    public share = SNORE,
   ) {}
 
   /** Too light a sleep has no snore to hide in. */
   get snoring(): boolean {
-    return this.state === 'sleep' && this.level < 52 && this.phase < SNORE;
+    return this.state === 'sleep' && this.level < 52 && this.phase < this.share;
   }
 
   /** 0 … 1 loudness of the snore, rises and falls within its part of the breath */
   get snore(): number {
-    return this.snoring ? Math.sin((this.phase / SNORE) * Math.PI) ** 0.6 : 0;
+    return this.snoring ? Math.max(0, Math.sin((this.phase / this.share) * Math.PI)) ** 0.6 : 0;
   }
 
   /** 0 … 1 lungs: full at the end of the snore, empty at the end of the whistle */
   get breath(): number {
-    const p = this.phase;
-    return p < SNORE ? 0.5 - 0.5 * Math.cos((p / SNORE) * Math.PI) : 0.5 + 0.5 * Math.cos(((p - SNORE) / (1 - SNORE)) * Math.PI);
+    const { phase: p, share: s } = this;
+    return p < s ? 0.5 - 0.5 * Math.cos((p / s) * Math.PI) : 0.5 + 0.5 * Math.cos(((p - s) / (1 - s)) * Math.PI);
   }
 
   /** How much of a noise gets through right now. */
   cover(touch = false): number {
     if (!this.snoring) return 1;
-    return touch ? 0.5 : 0.15;
+    return touch ? 0.5 : 0.12;
   }
 
   /** Something made a noise; returns how much of it he heard. */
@@ -92,7 +94,7 @@ export class Sleep {
     }
     this.phase = (this.phase + dt / this.period) % 1;
     this.quiet += dt;
-    if (this.quiet > 0.8) this.level = Math.max(this.floor, this.level - dt * (this.level > 45 ? 5.2 : 7));
+    if (this.quiet > 0.7) this.level = Math.max(this.floor, this.level - dt * (this.level > 45 ? 6 : 8.5));
     if (this.level >= 100) {
       this.state = 'awake';
       return 'awake';

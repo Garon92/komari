@@ -15,6 +15,8 @@ uniform sampler2D tColor, tInfo;
 uniform vec2 uPx, uShift;
 uniform float uLine, uRatio, uFade, uFlash;
 uniform vec3 uInk, uPaper;
+uniform float uGloom, uCell;
+uniform vec2 uGloomAt;
 float hash(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 float noise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y); }
 vec3 unpackN(vec2 e){ vec2 n = e * 2.0 - 1.0; return vec3(n, sqrt(max(0.0, 1.0 - dot(n, n)))); }
@@ -51,6 +53,13 @@ void main(){
   // paper
   float grain = noise(css * 0.9) * 0.6 + noise(css * 0.23) * 0.4;
   col *= 0.965 + 0.05 * grain;
+  if (uGloom > 0.001) {
+    vec2 g = (vUv - uGloomAt) / uPx * min(uPx.x, uPx.y);
+    float far = clamp(smoothstep(0.3, 1.25, length(g) + 0.25 * uGloom) * uGloom, 0.0, 1.0);
+    vec2 q = cos(mat2(0.7071, -0.7071, 0.7071, 0.7071) * gl_FragCoord.xy / (uCell * 1.7) * 6.2831853);
+    float s = 0.5 + 0.25 * (q.x + q.y);
+    col = mix(col, uInk * vec3(1.2, 1.1, 1.5), 0.3 * far + 0.7 * smoothstep(1.0 - far * 1.2 - 0.09, 1.0 - far * 1.2 + 0.09, s) * step(0.02, far));
+  }
   col = mix(col, uPaper, uFlash);
   col = mix(uInk, col, uFade);
   gl_FragColor = vec4(col, 1.0);
@@ -58,6 +67,9 @@ void main(){
 
 export class Press {
   readonly target: THREE.WebGLRenderTarget;
+  /** corner of the picture on the canvas in device pixels, for small pictures over a big one */
+  readonly origin = new THREE.Vector2();
+  private cell = 7;
   private quad: THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial>;
   private cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
   private scene = new THREE.Scene();
@@ -79,6 +91,10 @@ export class Press {
       uPaper: { value: new THREE.Color().setRGB(1, 0.98, 0.93) },
       uFade: { value: 1 },
       uFlash: { value: 0 },
+      /** 0 … 1 darkness in dots that closes in from the edges, and the place it leaves alone (shares, y up) */
+      uGloom: { value: 0 },
+      uGloomAt: { value: new THREE.Vector2(0.5, 0.5) },
+      uCell: { value: 7 },
     };
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), 3));
@@ -94,13 +110,16 @@ export class Press {
     this.u.uPx.value.set(1 / w, 1 / h);
     this.u.uRatio.value = ratio;
     this.u.uLine.value = Math.max(1.1, 1.35 * ratio);
-    inks.uCell.value = Math.max(4.5, 5.2 * ratio);
-    over.uPx.value.copy(this.u.uPx.value);
-    over.uRatio.value = ratio;
-    over.tInfo.value = this.target.textures[1]!;
+    this.cell = Math.max(4.5, 5.2 * ratio);
   }
 
   render(r: THREE.WebGLRenderer, scene: THREE.Scene, cam: THREE.Camera, to: THREE.WebGLRenderTarget | null = null): void {
+    inks.uCell.value = this.u.uCell.value = this.cell;
+    over.uPx.value.copy(this.u.uPx.value);
+    over.uOrigin.value.copy(this.origin);
+    over.uRatio.value = this.u.uRatio.value;
+    over.tInfo.value = this.target.textures[1]!;
+    over.tColor.value = this.target.textures[0]!;
     cam.layers.set(0);
     r.setRenderTarget(this.target);
     r.render(scene, cam);

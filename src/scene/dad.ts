@@ -59,6 +59,7 @@ export class Dad {
   private mouth = new THREE.Group();
   private lip: THREE.Mesh;
   private stache: THREE.Mesh;
+  private lows: THREE.Mesh[] = [];
   private bubble: THREE.Mesh;
   private bumps: THREE.Mesh[] = [];
   private grown: number[] = [];
@@ -87,7 +88,7 @@ export class Dad {
       const p = add((PUPIL ??= keep(weld([tone(place(ball(0.044, 2), { z: 0.092, sz: 0.5 }), LINE), tone(place(ball(0.014, 1), { x: 0.016, y: 0.018, z: 0.116 }), '#ffffff', { glow: 1 })]))), eye);
       this.pupils.push(p);
       const low = add((LOW ??= keep(tone(half(0.119), SKIN, { part: 'low' }))), eye);
-      low.rotation.x = Math.PI - 0.42;
+      this.lows.push(low);
       const lid = add((LID ??= keep(weld([tone(half(0.121), SKIN2, { part: 'lid' }), tone(place(ring(0.121, 0.012, 20, 6, Math.PI), { rx: Math.PI / 2 }), LINE)]))), eye);
       this.lids.push(lid);
       const b = add(s > 0 ? (BROW ??= keep(brow(1))) : (BROW2 ??= keep(brow(-1))));
@@ -127,12 +128,16 @@ export class Dad {
     [f.left, f.right].forEach((open, i) => {
       // 0.42 = the rims meet, −0.6 = wide open
       this.lids[i]!.rotation.x = 0.42 - open * 1.02;
+      // more than open: the eyes pop out
+      const pop = Math.max(0, open - 1);
+      this.lows[i]!.rotation.x = Math.PI - 0.42 + pop * 0.8;
+      this.lids[i]!.parent!.scale.setScalar(1 + 0.42 * pop);
       const p = this.pupils[i]!;
       p.rotation.y = f.look * 0.62;
       p.visible = open > 0.08;
       const b = this.brows[i]!;
       const s = i ? -1 : 1;
-      b.position.y = 0.275 + 0.05 * open + 0.02 * f.brow;
+      b.position.y = 0.275 + 0.05 * open + 0.02 * f.brow + 0.07 * pop;
       b.rotation.z = s * (f.brow < 0 ? -f.brow * 0.42 : -f.brow * 0.35);
     });
     const shake = f.flutter * Math.sin(this.t * 58) * 0.012;

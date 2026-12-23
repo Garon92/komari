@@ -29,6 +29,7 @@ scene.add(room.root);
 scene.background = new THREE.Color(room.light.air);
 const light = new Light(scene);
 light.set(room.light);
+light.apply();
 const eye = new Eye();
 if (q.has('tvary')) {
   for (const t of room.things)

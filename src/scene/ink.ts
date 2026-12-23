@@ -77,11 +77,6 @@ export const press = {
   uMoon: { value: new THREE.Color(0, 0, 0) },
   uWin: { value: new THREE.Vector4(0, 0, 0, 0) },
   uWinAt: { value: new THREE.Vector2(0, 0) },
-  /** torch: place, direction, colour, cosines of the inner and outer edge */
-  uTorchAt: { value: new THREE.Vector3() },
-  uTorchDir: { value: new THREE.Vector3(0, 0, -1) },
-  uTorch: { value: new THREE.Color(0, 0, 0) },
-  uTorchCone: { value: new THREE.Vector2(0.97, 0.955) },
   /** depth that counts as far away */
   uFar: { value: 26 },
 };
@@ -101,13 +96,17 @@ export interface InkOptions {
   quiet?: boolean;
   /** see-through by a screen of dots, 0 … 1 */
   veil?: number;
+  /** nothing in the room can cover it (the reader's hand) */
+  front?: boolean;
+  /** cut out like a sticker, see `halo` in glass.ts */
+  sticker?: boolean;
 }
 
 const cache = new Map<string, THREE.MeshLambertMaterial>();
 
 /** The material of all inked geometry. The same options return the same material unless `own`. */
 export function ink(o: InkOptions = {}, own = false): THREE.MeshLambertMaterial {
-  const key = JSON.stringify([o.sway, o.defs, o.coat, o.coatDefs, o.side, o.flat, o.quiet, o.veil]);
+  const key = JSON.stringify([o.sway, o.defs, o.coat, o.coatDefs, o.side, o.flat, o.quiet, o.veil, o.front, o.sticker]);
   const hit = own ? undefined : cache.get(key);
   if (hit) return hit;
   const m = new THREE.MeshLambertMaterial({ vertexColors: true, side: o.side ?? THREE.FrontSide });
@@ -130,7 +129,8 @@ export function ink(o: InkOptions = {}, own = false): THREE.MeshLambertMaterial 
         vWorld = inkWorld.xyz;
         vWorldN = mat3(modelMatrix) * inkN;
         vFinish.x = fract(vFinish.x + dot(modelMatrix[3].xyz, vec3(0.371, 0.717, 0.533)));
-        vDeep = -mvPosition.z / uFar;`,
+        vDeep = -mvPosition.z / uFar;
+        ${o.front ? 'gl_Position.z = gl_Position.z * 0.06 - gl_Position.w * 0.94;' : ''}`,
       );
     s.fragmentShader = `layout(location = 1) out highp vec4 gInfo;\n${s.fragmentShader}`
       .replace(
@@ -138,8 +138,8 @@ export function ink(o: InkOptions = {}, own = false): THREE.MeshLambertMaterial 
         `#include <common>
         varying vec3 vFinish; varying vec3 vAt; varying vec3 vWorld; varying vec3 vWorldN; varying float vDeep;
         uniform float uTime, uCell, uTint, uRimK;
-        uniform vec3 uDark, uSpark, uRim, uMoonDir, uMoon, uTorchAt, uTorchDir, uTorch;
-        uniform vec2 uSteps, uWinAt, uTorchCone;
+        uniform vec3 uDark, uSpark, uRim, uMoonDir, uMoon;
+        uniform vec2 uSteps, uWinAt;
         uniform vec4 uWin;
         ${PRINT}
         ${o.coatDefs ?? ''}`,
@@ -152,9 +152,6 @@ export function ink(o: InkOptions = {}, own = false): THREE.MeshLambertMaterial 
           : `vec3 lamp = (reflectedLight.directDiffuse + reflectedLight.indirectDiffuse) * PI;
         vec3 wn = normalize(vWorldN) * (gl_FrontFacing ? 1.0 : -1.0);
         lamp += uMoon * moonAt(vWorld) * max(dot(wn, uMoonDir), 0.0);
-        vec3 toTorch = uTorchAt - vWorld;
-        float torch = smoothstep(uTorchCone.y, uTorchCone.x, dot(normalize(-toTorch), uTorchDir));
-        lamp += uTorch * torch * max(dot(wn, normalize(toTorch)), 0.0);
         float power = max(lamp.r, max(lamp.g, lamp.b));
         vec3 hue = mix(vec3(1.0), lamp / max(power, 0.001), uTint);
         float cover = clamp((power - uSteps.x) / (uSteps.y - uSteps.x), 0.0, 1.0);
@@ -172,7 +169,7 @@ export function ink(o: InkOptions = {}, own = false): THREE.MeshLambertMaterial 
         outgoingLight = mix(outgoingLight, inkBase * 1.08, clamp(vFinish.z, 0.0, 1.0));`,
       )
       .replace('#include <tonemapping_fragment>', '')
-      .replace('#include <colorspace_fragment>', `gl_FragColor.rgb = pow(clamp(gl_FragColor.rgb, 0.0, 1.0), vec3(1.0 / 2.2));\ngInfo = vec4(normal.xy * 0.5 + 0.5, clamp(vDeep, 0.0, 1.0), ${o.quiet ? '0.0' : 'vFinish.x'});`);
+      .replace('#include <colorspace_fragment>', `gl_FragColor.rgb = pow(clamp(gl_FragColor.rgb, 0.0, 1.0), vec3(1.0 / 2.2));\ngInfo = vec4(normal.xy * 0.5 + 0.5, clamp(vDeep, 0.0, 1.0), ${o.quiet ? '0.0' : 'vFinish.x'});${o.sticker ? '\ngl_FragColor.a = 0.0;' : ''}`);
   };
   m.customProgramCacheKey = () => `ink:${key}`;
   if (!own) cache.set(key, m);

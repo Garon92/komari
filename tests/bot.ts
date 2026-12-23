@@ -55,16 +55,21 @@ export function play(place: Place, plan: Plan, skill: Skill, seed: number, limit
       n.shoo(0, look(place, onDad.p));
       continue;
     }
-    const cost = (b: Bug): number => (b.state === 'sit' ? LOUD[b.stuff] * 0.8 : 4);
-    const list = alive.filter((b) => b.state !== 'suck').sort((a, b) => cost(a) - cost(b));
-    const b = rng.chance(skill.care) ? list[0] : list.length ? rng.pick(list) : undefined;
-    if (!b) continue;
+    const cost = (b: Bug): number => (b.state === 'sit' ? LOUD[b.stuff] * 0.8 : LOUD.air);
     const careful = rng.chance(skill.care);
-    if (careful && n.sleep.level > 48 && !n.sleep.snoring) continue;
+    const covered = n.sleep.snoring || n.rush === 1 || n.active.has('spunty');
+    let list = alive.filter((b) => b.state !== 'suck').sort((a, b) => cost(a) - cost(b));
+    if (careful && !covered) {
+      // quiet: only what makes no noise, and only while dad sleeps well
+      list = list.filter((b) => cost(b) <= 8);
+      if (n.sleep.level > 30) continue;
+    }
+    const b = careful ? list[0] : list.length ? rng.pick(list) : undefined;
+    if (!b) continue;
     const [x, y, z, vx, vy] = past.get(b.id)![0]!;
     const s = skill.slip * (b.state === 'sit' ? 0.6 : 1);
     const ray = look(place, [x + vx * 0.2, y + vy * 0.2, z], rng.gauss() * s, rng.gauss() * s);
-    if (careful && strike(place, ray).thing?.loose && !n.sleep.snoring) continue;
+    if (careful && !covered && strike(place, ray).thing?.loose) continue;
     n.slap(0, ray);
   }
   return n;

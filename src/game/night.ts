@@ -83,10 +83,16 @@ export interface Plan {
   depth: Depth;
   /** how lightly he sleeps on this night */
   ear?: number;
-  /** groups of mosquitoes, the next comes when the last one is nearly gone */
+  /** share of the breath he snores */
+  snore?: number;
+  /** groups of mosquitoes */
   waves: KindId[][];
+  /** the next group comes when only this many are left */
+  keep?: number;
   /** how many may go for dad at once */
   bold?: number;
+  /** how long they can do without dad, 1 = as given by their kind */
+  patience?: number;
   speed?: number;
   /** special moment of the room: seconds between two and how long it lasts */
   rush?: { every: number; lasts: number; cover: number; gust?: boolean };
@@ -170,7 +176,7 @@ export class Night {
     readonly plan: Plan,
   ) {
     this.rng = new Rng(plan.seed ?? (Math.random() * 2 ** 32) >>> 0);
-    this.sleep = new Sleep(plan.depth, plan.ear ?? 1);
+    this.sleep = new Sleep(plan.depth, plan.ear ?? 1, plan.snore);
     this.rushT = (plan.rush?.every ?? 1e9) * 0.55;
     this.left = plan.time ?? Infinity;
     const { size } = place;
@@ -304,7 +310,7 @@ export class Night {
       }
       return;
     }
-    if (n === 0 ? this.waveT > (this.wave < 0 ? 0.6 : 0.7) : n <= 2 ? this.waveT > 4.5 : this.waveT > 11) {
+    if (n === 0 ? this.waveT > (this.wave < 0 ? 0.6 : 0.7) : n <= (this.plan.keep ?? 2) ? this.waveT > 2.4 : this.waveT > 13) {
       this.wave++;
       this.waveT = 0;
       const group = this.plan.waves[this.wave]!;
@@ -332,7 +338,7 @@ export class Night {
       out: [0, 0, 1],
       stuff: 'wall',
       spot: null,
-      hunger: kind.patience * this.rng.range(0.35, 1.15) + 1.2,
+      hunger: kind.patience * this.patience * this.rng.range(0.35, 1.15) + 1.2,
       hp: kind.hp,
       helmet: id === 'rytir',
       full: 0,
@@ -559,6 +565,10 @@ export class Night {
     }
   }
 
+  private get patience(): number {
+    return this.plan.patience ?? 1;
+  }
+
   /** Everything about dad goes faster on harder nights. */
   private get pace(): number {
     return (this.plan.speed ?? 1) ** 1.6;
@@ -612,7 +622,7 @@ export class Night {
 
   private powers(b: Bug): boolean {
     const id = b.kind.id;
-    if ((id === 'primadona' || (id === 'kralovna' && b.hp <= 7)) && b.special < 0 && b.t > 0.4) {
+    if ((id === 'primadona' || (id === 'kralovna' && b.hp <= 11)) && b.special < 0 && b.t > 0.4) {
       b.special = id === 'kralovna' ? 9 : 7;
       b.state = 'sing';
       b.t = 0;
@@ -653,13 +663,13 @@ export class Night {
     const free = this.place.spots.filter((s) => !taken.has(s.id));
     if (!free.length) return false;
     b.spot = this.rng.pick(free);
-    b.state = b.kind.id === 'kapitan' || (b.kind.id === 'kralovna' && b.hp <= 3) ? 'dive' : 'stalk';
+    b.state = b.kind.id === 'kapitan' || (b.kind.id === 'kralovna' && b.hp <= 5) ? 'dive' : 'stalk';
     if (b.state === 'dive') {
       b.out = [...b.spot.out];
       b.stuff = 'skin';
     }
     b.t = 0;
-    b.hunger = b.kind.patience * this.rng.range(0.8, 1.3);
+    b.hunger = b.kind.patience * this.patience * this.rng.range(0.8, 1.3);
     return true;
   }
 
@@ -709,6 +719,13 @@ export class Night {
     return this.swatter.reach * (this.plan.reach ?? 1) * (this.active.has('velka') ? 1.75 : 1);
   }
 
+  /** Who would be hit by a blow at this place, nearest to the reader last. */
+  under(ray: Ray): Bug[] {
+    const depth = this.place.size.eye[2];
+    const { reach } = this;
+    return this.bugs.filter((b) => b.state !== 'down' && b.t >= 0 && b.safe <= 0 && off(ray, b.p, depth).d < reach + (b.state === 'sit' || b.state === 'suck' ? 0.24 : 0.16) * b.kind.size);
+  }
+
   slap(by: number, ray: Ray): boolean {
     if (this.over) return false;
     if ((this.rest.get(by) ?? 0) > 0) return false;
@@ -727,15 +744,10 @@ export class Night {
         return true;
       }
     this.score.slaps++;
-    const got: { b: Bug; t: number }[] = [];
-    for (const b of this.bugs) {
-      if (b.state === 'down' || b.t < 0 || b.safe > 0) continue;
-      const o = off(ray, b.p, depth);
-      if (o.d < this.reach + 0.24 * b.kind.size + (b.state === 'fly' || b.state === 'flee' ? 0.05 : 0)) got.push({ b, t: o.t });
-    }
+    const got = this.under(ray);
     const covered = this.sleep.snoring || (this.rush === 1 && (this.plan.rush?.cover ?? 1) < 0.5);
-    const foes = got.filter((g) => g.b.kind.id !== 'svetluska');
-    const sitting = foes.filter((g) => g.b.state === 'sit' || g.b.state === 'suck');
+    const foes = got.filter((b) => b.kind.id !== 'svetluska');
+    const sitting = foes.filter((b) => b.state === 'sit' || b.state === 'suck');
     const air = foes.length > 0 && sitting.length === 0;
     let at: P3 = wall.at;
     let out: P3 = wall.out;
@@ -743,31 +755,31 @@ export class Night {
     let thing = wall.thing?.id ?? null;
     if (air) {
       // stopped in the air
-      const b = foes[0]!.b;
+      const b = foes[0]!;
       at = [b.p[0], b.p[1], b.p[2]];
       out = [0, 0, 1];
       stuff = 'air';
       thing = null;
     } else if (sitting.length) {
-      const b = sitting[0]!.b;
+      const b = sitting[0]!;
       stuff = b.stuff;
       out = [...b.out];
       if (b.state === 'suck') thing = 'tata';
     }
-    const loud = (air ? 1.2 : LOUD[stuff]) * this.swatter.noise * (sitting.length && stuff !== 'skin' ? 0.8 : 1);
+    const loud = LOUD[stuff] * this.swatter.noise * (sitting.length && stuff !== 'skin' ? 0.8 : 1);
     this.ev.push({ t: 'slap', at, out, stuff, thing, hits: got.length, air, by, loud, covered });
     if (stuff === 'skin') this.ev.push({ t: 'dad' });
     this.loud(stuff === 'skin' ? LOUD.skin * Math.min(1.1, this.swatter.noise) : loud, at, false, stuff === 'skin');
     if (thing) this.bump(wall, ray);
 
     let n = 0;
-    for (const g of got) if (this.strikeBug(g.b, ray, air, covered)) n++;
+    for (const b of got) if (this.strikeBug(b, ray, air, covered)) n++;
     if (n > 1) {
       this.score.multi = Math.max(this.score.multi, n);
       this.score.points += n * n * 5;
       this.ev.push({ t: 'multi', n, at });
     }
-    if (this.swatter.trait === 'zap' && n) this.spark(foes[0]!.b);
+    if (this.swatter.trait === 'zap' && n) this.spark(foes[0]!);
     if (!got.length) {
       this.score.misses++;
       this.lose();
@@ -847,13 +859,13 @@ export class Night {
       if (b.kind.boss) this.callHelp(b);
       return false;
     }
-    this.finish(b, air ? 'slap' : 'slap', air, covered, ray.dir[0]);
+    this.finish(b, 'slap', air, covered, ray.dir[0]);
     return true;
   }
 
   private callHelp(b: Bug): void {
     const id = b.kind.id;
-    const more: KindId[] = id === 'baron' ? ['komar'] : id === 'primadona' ? (b.hp % 2 ? ['trubac'] : ['komar']) : id === 'kapitan' ? ['rychlik'] : id === 'hrabe' ? (b.hp % 2 ? ['nindza'] : []) : id === 'dvojce' ? [] : b.hp > 6 ? ['komar', 'komar'] : b.hp > 3 ? ['tygrik'] : ['rychlik'];
+    const more: KindId[] = id === 'baron' ? ['komar'] : id === 'primadona' ? (b.hp % 2 ? ['trubac'] : ['komar']) : id === 'kapitan' ? ['rychlik'] : id === 'hrabe' ? (b.hp % 2 ? ['nindza'] : []) : id === 'dvojce' ? [] : b.hp > 10 ? ['komar', 'komar'] : b.hp > 5 ? ['tygrik'] : ['rychlik'];
     if (this.enemies < 6) more.forEach((k, i) => this.spawn(k, 0.5 + i * 0.3));
   }
 

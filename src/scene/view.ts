@@ -39,6 +39,14 @@ export class Eye extends THREE.Camera {
     return [this.focus[0] + (x - this.focus[0]) * z, this.focus[1] + (y - this.focus[1]) * z];
   }
 
+  /** Where a point of the room is seen: shares of the picture from its top left corner. */
+  onPage(size: Size, p: ArrayLike<number>): [number, number] {
+    const k = this.at.z / (this.at.z - p[2]!);
+    const x = this.at.x + (p[0]! - this.at.x) * k;
+    const y = this.at.y + (p[1]! - this.at.y) * k;
+    return [((x - this.focus[0]) * this.zoom + this.focus[0] - size.left) / size.w, 1 - ((y - this.focus[1]) * this.zoom + this.focus[1] - size.bottom) / size.h];
+  }
+
   get from(): P3 {
     return [this.at.x, this.at.y, this.at.z];
   }
@@ -49,6 +57,7 @@ export class Light {
   readonly key = new THREE.SpotLight('#fff', 1, 0, 0.6, 0.4, 0);
   readonly fill = new THREE.HemisphereLight('#fff', '#fff', 0.1);
   private base = 1;
+  private is: RoomLight | null = null;
 
   constructor(scene: THREE.Scene, shadow = 2048) {
     this.key.castShadow = true;
@@ -71,6 +80,13 @@ export class Light {
     this.fill.color.set(l.sky);
     this.fill.groundColor.set(l.ground);
     this.fill.intensity = l.fill;
+    this.is = l;
+  }
+
+  /** The printed colours of this room; has to be done before every picture when there are more of them. */
+  apply(): void {
+    const l = this.is;
+    if (!l) return;
     inks.uDark.value.set(l.dark);
     inks.uTint.value = l.tint ?? 0.75;
     inks.uRim.value.set(l.rim ?? '#6f7bff');
