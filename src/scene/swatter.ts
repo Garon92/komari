@@ -1,10 +1,9 @@
 /** Things to slap with. The middle of the blow is the origin, the face looks to +z and the handle goes down along −y. */
 import * as THREE from 'three';
 import { ball, disc, lathe, place, rbox, ring, tube, weld } from '../kit/game/three/paint';
+import type { SwatterId } from '../game/swatters';
 import { cut, inside, mould, pill, rod, scatter, worm, type G } from './forms';
 import { tone } from './ink';
-
-export type SwatterId = 'placacka' | 'noviny' | 'backora' | 'srdce' | 'raketa' | 'klepac' | 'varecka' | 'panev' | 'kure' | 'ruka';
 
 const keep = (g: G): G => {
   g.userData.shared = true;

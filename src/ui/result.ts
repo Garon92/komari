@@ -70,7 +70,7 @@ export class ResultScreen {
           ? [['Zaplácnuto', num(r.hits)], ['Rekord', num(Math.max(r.best, r.hits))], ['Nejdelší série', num(r.series)]]
           : r.mode === 'rano'
             ? [['Zaplácnuto', num(r.hits)], ['Nejdelší série', num(r.series)], ['Body', num(r.points)]]
-            : [['Zaplácnuto', num(r.hits)], ['Během chrápání', num(r.quiet)], ['Nejdelší série', num(r.series)], ['Body', num(r.points)]];
+            : [['Zaplácnuto', num(r.hits)], ['Při chrápání', num(r.quiet)], ['Nejdelší série', num(r.series)], ['Body', num(r.points)]];
     const news: Child[] = [];
     let i = 0;
     const late = () => `--n:${i++}`;
@@ -82,7 +82,7 @@ export class ResultScreen {
         b.querySelector('small')!.textContent = 'Máš ji v ruce';
       } }, icon(`s-${s.id}` as IconId), h('span', null, h('small', null, 'Nová plácačka! Vzít?'), h('b', null, s.name))));
     if (r.opened) news.push(h('span', { class: 'new', style: late() }, icon('dum'), h('span', null, h('small', null, 'Nový pokoj'), h('b', null, r.opened.name))));
-    for (const s of r.stickers.slice(0, 3)) news.push(h('span', { class: 'new', style: late() }, sticker(s), h('span', null, h('small', null, 'Nová samolepka'), h('b', null, s.name))));
+    for (const s of r.stickers.slice(0, 3)) news.push(h('span', { class: 'new', style: late() }, sticker(s), h('span', null, h('small', null, 'Samolepka'), h('b', null, s.name))));
     if (r.stickers.length > 3) news.push(h('span', { class: 'new', style: late() }, icon('album'), h('span', null, h('small', null, 'A k tomu'), h('b', null, `${r.stickers.length - 3} další`))));
     if (r.rank) news.push(h('span', { class: 'new', style: late() }, icon('koruna'), h('span', null, h('small', null, 'Nová hodnost'), h('b', null, r.rank))));
 
@@ -100,9 +100,9 @@ export class ResultScreen {
       h('dl', { class: 'facts' }, ...facts.map(([a, b]) => h('div', null, h('dt', null, a), h('dd', null, b)))),
       news.length ? h('div', { class: 'news' }, ...news) : null,
       r.tired ? h('button', { type: 'button', class: 'easier', 'data-sound': 'tap', onclick: () => this.o.answer('easier') }, icon('polstar'), h('span', null, 'Ať táta spí ', h('b', null, 'jako dřevo'), ' a zkusit to znovu')) : null,
-      h('div', { class: 'result__go' }, ...buttons),
     ];
-    this.box.replaceChildren(...kids.filter((k): k is Node => k instanceof Node));
+    // the buttons stay in place even when there is more news than a small phone can hold
+    this.box.replaceChildren(h('div', { class: 'result__text' }, ...kids), h('div', { class: 'result__go' }, ...buttons));
   }
 
   measure(): void {

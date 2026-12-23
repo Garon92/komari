@@ -218,7 +218,8 @@ export class Play {
   private snore(): void {
     const s = this.night.sleep;
     const now = s.snoring;
-    if (now === this.snored) return;
+    // the window has to stand first, otherwise the word lands where it was before
+    if (now === this.snored || this.th.cut) return;
     this.snored = now;
     if (s.state !== 'sleep' || this.ended || this.hold.size) return;
     const [x, y] = this.th.onPage(this.th.mouth);

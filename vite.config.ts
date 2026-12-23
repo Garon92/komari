@@ -10,7 +10,6 @@ export default defineConfig({
   plugins: [
     VitePWA(
       g92Pwa('komari', {
-        description: 'Noční komiks s plácačkou: vyžeň komáry a hlavně nevzbuď tátu.',
         themeColor: '#1d1740',
         backgroundColor: '#1d1740',
         maxFileSizeMB: 3,
@@ -21,7 +20,5 @@ export default defineConfig({
   test: {
     environment: 'node',
     include: ['tests/**/*.test.ts'],
-    // how a sleepy bot fares – run with `SLOW=1 npx vitest run tests/balance.slow.test.ts`
-    exclude: process.env.SLOW ? [] : ['tests/**/*.slow.test.ts'],
   },
 });

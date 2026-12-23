@@ -90,10 +90,10 @@ export const APPS: readonly G92App[] = [
   {
     id: 'komari',
     name: 'Komáři',
-    tagline: 'Plácni je všechny!',
-    description: 'Bzzz… rychle, než tě štípnou! Plácačka na komáry.',
+    tagline: 'Nevzbuď tátu!',
+    description: 'Noční komiks s plácačkou: šest pokojů, šest záporáků a jeden táta, který spí opravdu lehce.',
     category: 'play',
-    accent: '#22c55e',
+    accent: '#ff4757',
     icon: ICONS.komari,
     path: '/komari/',
     metricLabel: 'Rekord',

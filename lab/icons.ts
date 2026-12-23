@@ -10,7 +10,8 @@ import { bodyOf, helmetOf, wingsOf, type LookId } from '../src/scene/mosquito';
 import { Press } from '../src/scene/press';
 import { alarmClock, duck, gnome, television } from '../src/scene/props';
 import { starShape } from '../src/scene/swarm';
-import { fist, swatterOf, type SwatterId } from '../src/scene/swatter';
+import type { SwatterId } from '../src/game/swatters';
+import { fist, swatterOf } from '../src/scene/swatter';
 import { Frog, GIFT_MODELS, parcel } from '../src/scene/tools';
 import { CARDS, CARD_COLS, KIND_ICONS, COLS as ICON_COLS, SHEET, type IconId } from '../src/ui/sheet';
 

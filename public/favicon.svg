@@ -1,6 +1,14 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 512 512">
-<defs><linearGradient id="g92g-komari" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#60d58b"/><stop offset=".55" stop-color="#22c55e"/><stop offset="1" stop-color="#1ca24d"/></linearGradient>
-<radialGradient id="g92h-komari" cx=".3" cy=".2" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>
-<rect width="512" height="512" rx="116" fill="url(#g92g-komari)"/><rect width="512" height="512" rx="116" fill="url(#g92h-komari)"/>
-<g transform="translate(97.28 97.28) scale(13.2267)" color="#fff" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 11.2C7.6 8.4 4 8.6 3.5 10.8c-.4 2 3 3.1 6.8 1.9M13.7 11.2c2.7-2.8 6.3-2.6 6.8-.4.4 2-3 3.1-6.8 1.9" fill="currentColor" fill-opacity=".2"/><ellipse cx="12" cy="14.8" rx="2.1" ry="4.3" fill="currentColor" fill-opacity=".2"/><circle cx="12" cy="8.6" r="1.7"/><path d="M12 6.9V2.8M10.3 17.3l-3.6 3.2M13.7 17.3l3.6 3.2M10 14.3l-4.5 1.2M14 14.3l4.5 1.2"/></g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<defs><clipPath id="r"><rect width="512" height="512" rx="112"/></clipPath><clipPath id="h"><path d="M108 268C96 128 168 40 290 34c126-6 172 110 140 240-100-30-222-32-322-6z"/></clipPath></defs>
+<g clip-path="url(#r)"><path fill="#ffb92e" d="M0 0h512v512H0z"/><path fill="#ffdb5e" d="M256 330 60-60h130zM256 330 330-60h140zM256 330 580 60v150zM256 330 580 330v120zM256 330 430 580H300zM256 330 190 580H50zM256 330-60 450V310zM256 330-60 190V50z"/>
+<g stroke="#160f2a" stroke-width="18" stroke-linejoin="round" stroke-linecap="round">
+<path fill="#f3a878" d="M104 300c0 120 66 184 160 184s166-66 166-184c-90-46-236-46-326 0z"/>
+<path fill="#4f7de0" d="M108 268C96 128 168 40 290 34c126-6 172 110 140 240-100-30-222-32-322-6z"/></g>
+<path clip-path="url(#h)" d="M150 300C150 180 200 90 300 30M262 300c0-110 26-200 90-270M376 300c0-80 10-150 50-210" fill="none" stroke="#fff6e6" stroke-width="46"/>
+<g stroke="#160f2a" stroke-width="18" stroke-linejoin="round" stroke-linecap="round">
+<path fill="none" d="M108 268C96 128 168 40 290 34c126-6 172 110 140 240"/>
+<circle cx="66" cy="196" r="40" fill="#ffd23e"/><path fill="none" d="M108 176c12-52 34-90 70-114"/>
+<rect x="84" y="236" width="366" height="66" rx="33" fill="#fff"/>
+<ellipse cx="258" cy="352" rx="62" ry="46" fill="#f0805a"/>
+<path fill="#5b3726" d="M258 392c-44-22-104-14-154-34 8 66 72 92 154 62 84 30 150 4 158-62-50 20-114 12-158 34z"/></g></g>
 </svg>

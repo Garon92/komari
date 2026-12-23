@@ -12,6 +12,6 @@ export type IconId = (typeof SHEET)[number];
 export const ROWS = Math.ceil(SHEET.length / COLS);
 
 export const KIND_ICONS = SHEET.slice(8, 22);
-/** the villains from up close, src/assets/karty.webp */
+/** the villains from up close, src/ui/karty.webp */
 export const CARDS = KIND_ICONS;
 export const CARD_COLS = 5;

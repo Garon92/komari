@@ -6,7 +6,8 @@ import { GLASS } from '../src/scene/glass';
 import { ink, press as inks, tone } from '../src/scene/ink';
 import { bodyOf, helmetOf, wingMaterial, wingsOf, type LookId } from '../src/scene/mosquito';
 import { Press } from '../src/scene/press';
-import { fist, swatterOf, type SwatterId } from '../src/scene/swatter';
+import type { SwatterId } from '../src/game/swatters';
+import { fist, swatterOf } from '../src/scene/swatter';
 
 const q = new URLSearchParams(location.search);
 const what = q.get('co') ?? 'tata';

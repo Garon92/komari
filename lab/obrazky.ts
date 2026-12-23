@@ -370,6 +370,23 @@ PICTURES['rezim-pohoda'] = () => {
   bug('tygrik', [-2.6, 1.9, -0.4], { v: [1, 0, 0.3], seed: 7 });
 };
 
+/** The icon: somebody very small on somebody's very big nose. `near` < 1 leaves room for masks cut to a circle. */
+const icon = (near: number) => () => {
+  studio(5.35 / near, -0.02, 0);
+  sheet('#ffb92e', '#ffd95a', -1.9, [0, -0.35], 13);
+  const d = new Dad('nightcapL');
+  Object.assign(d.face, { mouth: 0.34, brow: 0.3 });
+  d.head.position.set(0.05, -0.38, 0);
+  d.head.rotation.set(-0.1, 0.06, 0.1);
+  d.head.scale.setScalar(1.42);
+  d.update(0.01);
+  scene.add(d.head);
+  add(torso(3.5, 2.2, 1.4), { coat: pyjamas('x', 0.46) }).position.set(0, -2.6, -0.5);
+  bug('komar', [0.02, 0.0, 2.1], { state: 'sit', out: [0.05, 1, 0.25], seed: 1 });
+};
+PICTURES['ikona'] = icon(1);
+PICTURES['ikona-maska'] = icon(0.74);
+
 for (const id of Object.keys(ROOMS))
   PICTURES[`pokoj-${id}`] = () => {
     const room = show(ROOMS[id]!(size));

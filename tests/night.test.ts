@@ -4,7 +4,7 @@ import type { Night } from '../src/game/night';
 import { ROOMS } from '../src/scene/rooms';
 import { GOOD, play, SMALL, WIDE } from './bot';
 
-const kitchen = ROOMS.kuchyn(WIDE);
+const kitchen = ROOMS.kuchyn!(WIDE);
 /** the night goes on for a while after its end */
 const linger = (n: Night, seconds: number) => {
   const breaths = new Set<string>();

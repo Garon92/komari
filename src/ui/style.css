@@ -1,4 +1,8 @@
 /* ---------------------------------------------------------------- paper, ink and letters */
+@font-face { font-family: 'Bangers'; font-weight: 400; font-display: swap; src: url('@fontsource/bangers/files/bangers-latin-400-normal.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Bangers'; font-weight: 400; font-display: swap; src: url('@fontsource/bangers/files/bangers-latin-ext-400-normal.woff2') format('woff2'); unicode-range: U+0100-02BA, U+1E00-1E9F, U+20A0-20AB; }
+@font-face { font-family: 'Shantell Sans Variable'; font-weight: 300 800; font-display: swap; src: url('@fontsource-variable/shantell-sans/files/shantell-sans-latin-wght-normal.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Shantell Sans Variable'; font-weight: 300 800; font-display: swap; src: url('@fontsource-variable/shantell-sans/files/shantell-sans-latin-ext-wght-normal.woff2') format('woff2'); unicode-range: U+0100-02BA, U+1E00-1E9F, U+20A0-20AB; }
 .gk {
   --ink: #160f2a;
   --paper: #fffaec;
@@ -377,7 +381,8 @@
 .result__dad { position: relative; width: min(100%, 560px, 92vh); }
 .result__face { aspect-ratio: 1 / 0.84; border: 4px solid var(--ink); box-shadow: 0 0 0 5px var(--paper), 0 0 0 9px var(--ink), 14px 16px 0 6px rgb(18 11 40 / 0.45); }
 .result__line { position: absolute; left: 50%; bottom: -14px; translate: -50% 50%; rotate: -1deg; font-size: clamp(1rem, 2.6vmin, 1.3rem); text-align: center; max-width: 94%; width: max-content; box-shadow: 4px 4px 0 var(--ink); }
-.result__box { position: relative; width: 100%; max-height: 100%; display: grid; gap: 14px; padding: 24px 22px 22px; border: 4px solid var(--ink); background: radial-gradient(circle, rgb(255 178 40 / 0.36) 0 1.4px, transparent 1.8px) 0 0 / 9px 9px, var(--paper); box-shadow: 9px 9px 0 rgb(18 11 40 / 0.8); overflow-y: auto; scrollbar-width: none; }
+.result__box { position: relative; width: 100%; max-height: 100%; display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 14px; padding: 24px 22px 22px; border: 4px solid var(--ink); background: radial-gradient(circle, rgb(255 178 40 / 0.36) 0 1.4px, transparent 1.8px) 0 0 / 9px 9px, var(--paper); box-shadow: 9px 9px 0 rgb(18 11 40 / 0.8); }
+.result__text { display: grid; gap: 14px; align-content: start; overflow-y: auto; scrollbar-width: none; margin-top: -8px; padding: 8px 0 3px; }
 .result__title { font: 400 clamp(2.2rem, 6vmin, 3.1rem) / 0.98 var(--gk-display); letter-spacing: 0.02em; text-align: center; text-wrap: balance; }
 .is-lost .result__title { color: var(--red); }
 .medals { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -410,15 +415,22 @@ button.new.is-taken { background: var(--mint); box-shadow: 1px 1px 0 var(--ink);
 .result__go .gk-btn--main { grid-column: 1 / -1; min-height: 60px; font-size: 1.8rem; }
 .result__go .gk-btn--plain:last-child:nth-child(2) { grid-column: 1 / -1; }
 @media (max-aspect-ratio: 1/1) {
-  .result { grid-template: auto auto / minmax(0, 1fr); align-content: center; gap: 34px; padding: calc(var(--safe-t) + 18px) calc(var(--safe-r) + 20px) calc(var(--safe-b) + 18px) calc(var(--safe-l) + 20px); }
+  .result { grid-template: auto minmax(0, max-content) / minmax(0, 1fr); align-content: center; gap: 34px; padding: calc(var(--safe-t) + 18px) calc(var(--safe-r) + 20px) calc(var(--safe-b) + 18px) calc(var(--safe-l) + 20px); }
   .result__dad { width: min(74vw, 34vh, 480px); }
-  .result__box { max-width: 560px; max-height: calc(100vh - 34vh - 90px); gap: 11px; padding: 18px 16px 16px; }
+  .result:has(.news) .result__dad { width: min(66vw, 30vh, 480px); }
+  .result__box { max-width: 560px; padding: 16px 16px 14px; }
+  .result__text { gap: 11px; }
   .medal .star { width: 66px; height: 66px; }
+  .new { padding: 3px 6px 3px 4px; gap: 6px; }
+  .new > .ico, .new > .stk { font-size: 34px; }
+  .new small { font-size: 0.76rem; }
+  .new b { font-size: 0.9rem; }
 }
 @media (max-height: 520px) and (min-aspect-ratio: 1/1) {
   .result { gap: 22px; padding: calc(var(--safe-t) + 12px) calc(var(--safe-r) + 22px) calc(var(--safe-b) + 12px) calc(var(--safe-l) + 26px); grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr); }
   .result__dad { width: min(100%, 78vh); margin-bottom: 16px; }
-  .result__box { gap: 7px; padding: 12px 14px; }
+  .result__box { padding: 12px 14px; }
+  .result__text { gap: 7px; }
   .result__title { font-size: 1.7rem; }
   .medal .star { width: 44px; height: 44px; }
   .medal small { font-size: 0.72rem; }
@@ -494,7 +506,7 @@ button.new.is-taken { background: var(--mint); box-shadow: 1px 1px 0 var(--ink);
 @keyframes drift { from { scale: 1.12; } to { scale: 1.02; } }
 .shot__cap { position: absolute; left: calc(var(--j) + 12px); top: calc(var(--j) + 12px); font-size: clamp(1rem, 2.7vmin, 1.45rem); max-width: calc(100% - 2 * var(--j) - 24px); }
 .shot__cap.is-low { top: auto; bottom: calc(var(--j) + 12px); }
-.shot__say { position: absolute; translate: -50% -50%; padding: 0.4em 0.9em 0.46em; border: var(--line) solid var(--ink); border-radius: 26px / 22px; background: #fff; font-weight: 700; font-size: clamp(0.98rem, 2.6vmin, 1.4rem); line-height: 1.2; text-align: center; width: max-content; max-width: 62%; text-wrap: balance; }
+.shot__say { position: absolute; top: calc(var(--j) + 10px); translate: -50% 0; padding: 0.4em 0.9em 0.46em; border: var(--line) solid var(--ink); border-radius: 26px / 22px; background: #fff; font-weight: 700; font-size: clamp(0.98rem, 2.6vmin, 1.4rem); line-height: 1.2; text-align: center; width: max-content; max-width: 62%; text-wrap: balance; }
 .shot__word { position: absolute; left: calc(var(--j) + 18px); top: calc(var(--j) + 14px); font: 400 clamp(2.4rem, 9vmin, 5.6rem) / 1 var(--gk-display); color: #bfe0ff; rotate: -9deg; text-shadow: 0 0.06em 0 var(--ink), 0.05em 0 0 var(--ink), -0.05em 0 0 var(--ink), 0 -0.05em 0 var(--ink), 0.06em 0.1em 0 var(--ink); }
 .shot__word i { display: inline-block; font-style: normal; font-size: calc(0.7em + var(--k) * 0.09em); }
 .shot__word--3 { left: auto; right: calc(var(--j) + 26px); top: calc(var(--j) + 22px); font-size: clamp(1.6rem, 5vmin, 3rem); color: #fff; }

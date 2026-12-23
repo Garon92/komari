@@ -1,6 +1,3 @@
-import '@fontsource/bangers/latin-400.css';
-import '@fontsource/bangers/latin-ext-400.css';
-import '@fontsource-variable/shantell-sans/wght.css';
 import './kit/game/game.css';
 import './ui/style.css';
 import { App } from './app';
