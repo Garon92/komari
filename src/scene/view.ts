@@ -12,6 +12,8 @@ export class Eye extends THREE.Camera {
   private at = new THREE.Vector3();
   zoom = 1;
   focus: [number, number] = [0, 0];
+  /** the window moved over the wall, units: something else lies over a part of the page */
+  pan: [number, number] = [0, 0];
 
   aim(size: Size, dx = 0, dy = 0): void {
     const [ex, ey, ez] = size.eye;
@@ -21,10 +23,11 @@ export class Eye extends THREE.Camera {
     const z = 1 / this.zoom;
     const cx = this.focus[0];
     const cy = this.focus[1];
-    const l = cx + (size.left - cx) * z;
-    const r = cx + (size.right - cx) * z;
-    const b = cy + (size.bottom - cy) * z;
-    const t = cy + (size.top - cy) * z;
+    const [px, py] = this.pan;
+    const l = cx + (size.left + px - cx) * z;
+    const r = cx + (size.right + px - cx) * z;
+    const b = cy + (size.bottom + py - cy) * z;
+    const t = cy + (size.top + py - cy) * z;
     this.projectionMatrix.makePerspective((l - this.at.x) * k, (r - this.at.x) * k, (t - this.at.y) * k, (b - this.at.y) * k, n, ez + 6);
     this.projectionMatrixInverse.copy(this.projectionMatrix).invert();
     this.position.copy(this.at);
@@ -34,8 +37,8 @@ export class Eye extends THREE.Camera {
   /** Point of the back wall under a place of the picture (−1 … 1). */
   onWall(size: Size, u: number, v: number): [number, number] {
     const z = 1 / this.zoom;
-    const x = size.left + ((u + 1) / 2) * size.w;
-    const y = size.bottom + ((v + 1) / 2) * size.h;
+    const x = size.left + this.pan[0] + ((u + 1) / 2) * size.w;
+    const y = size.bottom + this.pan[1] + ((v + 1) / 2) * size.h;
     return [this.focus[0] + (x - this.focus[0]) * z, this.focus[1] + (y - this.focus[1]) * z];
   }
 
@@ -44,7 +47,7 @@ export class Eye extends THREE.Camera {
     const k = this.at.z / (this.at.z - p[2]!);
     const x = this.at.x + (p[0]! - this.at.x) * k;
     const y = this.at.y + (p[1]! - this.at.y) * k;
-    return [((x - this.focus[0]) * this.zoom + this.focus[0] - size.left) / size.w, 1 - ((y - this.focus[1]) * this.zoom + this.focus[1] - size.bottom) / size.h];
+    return [((x - this.focus[0]) * this.zoom + this.focus[0] - size.left - this.pan[0]) / size.w, 1 - ((y - this.focus[1]) * this.zoom + this.focus[1] - size.bottom - this.pan[1]) / size.h];
   }
 
   get from(): P3 {

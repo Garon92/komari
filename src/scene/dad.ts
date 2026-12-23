@@ -3,7 +3,7 @@
  * lays the rest of him differently. The face looks to +z and up is +y; the head is about one unit tall.
  */
 import * as THREE from 'three';
-import { ball, disc, place, rbox, ring, weld } from '../kit/game/three/paint';
+import { ball, disc, place, rbox, ring, tube, weld } from '../kit/game/three/paint';
 import { bands, mould, pair, pill, worm, type G, type P3 } from './forms';
 import { GLASS, glass } from './glass';
 import { ink, tone } from './ink';
@@ -66,6 +66,8 @@ export class Dad {
   readonly face: Face = { left: 0, right: 0, look: 0, brow: 0, mouth: 0.2, flutter: 0, bubble: 0 };
   /** how many bites he already has */
   bites = 0;
+  /** earplugs: with them he hears nothing */
+  readonly plugs: THREE.Mesh;
   private t = 0;
 
   constructor(cap: Cap = 'none') {
@@ -109,6 +111,8 @@ export class Dad {
     this.bubble.layers.set(GLASS);
     this.bubble.position.set(0.06, -0.07, 0.62);
     this.head.add(this.bubble);
+    this.plugs = add((PLUGS ??= keep(weld([1, -1].flatMap((s) => [tone(place(tube(0.05, 0.07, 0.16, 16), { x: s * 0.6, y: 0.02, z: 0.05, rz: s * -1.35 }), '#ff9a3c', { part: `plug${s}` }), tone(place(ball(0.068, 2), { x: s * 0.68, y: 0.04, z: 0.05 }), '#ffd23e', { part: `plug2${s}`, shine: 0.4 })])))));
+    this.plugs.visible = false;
     const hat = capOf(cap);
     if (hat) add(hat);
     BUMPS.forEach((b, i) => {
@@ -175,6 +179,7 @@ let LIP: G | undefined;
 let STACHE: G | undefined;
 let BUBBLE: G | undefined;
 let BUMP: G | undefined;
+let PLUGS: G | undefined;
 
 const half = (r: number): G => new THREE.SphereGeometry(r, 22, 10, 0, Math.PI * 2, 0, Math.PI / 2);
 

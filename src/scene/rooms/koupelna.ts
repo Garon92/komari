@@ -56,8 +56,8 @@ export function koupelna(size: Size): RoomSet {
   });
   const foam = s.group([bx - 0.25, bh - 0.12, bz]);
   s.mesh([...P.foam(bw * 0.72, bd * 0.66, tall ? 30 : 40, 0.3, 1)], {}, foam);
-  const duck = s.group([bx - bw * 0.26, bh + 0.2, bz + 0.5]);
-  s.mesh(at(P.duck(), { s: 1.12, ry: 0.35 }), {}, duck);
+  // it squeaks when hit; the waves rock the figure inside
+  const duck = s.loose('kachna', 'soft', [bx - bw * 0.26, bh + 0.2, bz + 0.5], [orb(0, 0.3, 0, 0.4)], at(P.duck(), { s: 1.12, ry: 0.35 }), { how: 'wobble', noise: 6, word: 'KVÁÁK!' }).children[0]!;
   s.things.push({ id: 'pena', stuff: 'water', shapes: [box(bx - 0.4, bh + 0.02, bz, bw * 0.7, 0.34, bd * 0.8)] });
   s.solid('tata', 'skin', [orb(hx, bh + 0.86, bz + 0.1, 0.64), box(hx - 0.6, bh + 0.25, bz, 1.9, 0.9, 1.3), box(hx - 0.98, bh - 0.5, bz + 1.24, 0.34, 1.1, 0.34), orb(bx - 0.1, bh + 0.02, bz - 0.15, 0.46), orb(bx - 0.55, bh, bz + 0.28, 0.46), box(fx + 0.25, bh + 0.3, bz + 0.15, 0.8, 0.75, 0.7)]);
   s.spot('nos', 'nos', [hx - 0.04, bh + 0.92, bz + 0.86], [0, 0.3, 1]);
@@ -126,7 +126,7 @@ export function koupelna(size: Size): RoomSet {
     head.position.y = bh + 0.86 + 0.04 * b;
     head.rotation.x = mood.snore * Math.sin(t * 41) * 0.006;
     foam.position.y = bh - 0.12 + 0.02 * Math.sin(t * 1.3) + 0.03 * b;
-    duck.position.y = bh + 0.2 + 0.05 * Math.sin(t * 1.7) + 0.03 * b;
+    duck.position.y = 0.05 * Math.sin(t * 1.7) + 0.03 * b;
     duck.rotation.set(0.08 * Math.sin(t * 1.3), 0.5 * Math.sin(t * 0.23), 0.1 * Math.sin(t * 1.7 + 1));
     feet.forEach((f, i) => (f.rotation.z = Math.sin(t * 0.8 + i * 2.2) * 0.05 + (Math.sin(t * 0.31 + i) > 0.97 ? Math.sin(t * 20) * 0.08 : 0)));
     puffs.forEach((p, i) => {

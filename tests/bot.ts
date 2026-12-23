@@ -24,8 +24,8 @@ function look(place: Place, p: ArrayLike<number>, dx = 0, dy = 0): Ray {
   return rayTo(place.size, e[0] + (p[0]! - e[0]) * k + dx, e[1] + (p[1]! - e[1]) * k + dy);
 }
 
-export function play(place: Place, plan: Plan, skill: Skill, seed: number, limit = 400): Night {
-  const n = new Night(place, { ...plan, seed });
+export function play(place: Place, plan: Plan, skill: Skill, seed: number, limit = 400, each?: (n: Night) => void): Night {
+  const n = new Night(place, Object.assign(plan, { seed }));
   const rng = new Rng(seed + 77);
   const dt = 1 / 30;
   // what he sees is a fifth of a second old
@@ -33,6 +33,7 @@ export function play(place: Place, plan: Plan, skill: Skill, seed: number, limit
   let think = 1;
   let ended = false;
   while (!ended && n.time < limit) {
+    each?.(n);
     n.step(dt);
     for (const e of n.take()) if (e.t === 'end') ended = true;
     for (const b of n.bugs) {

@@ -36,6 +36,8 @@ export interface NightDef {
 export interface RoomDef {
   id: RoomId;
   name: string;
+  /** „Mezitím …“ */
+  at: string;
   /** „Táta usnul …“ */
   where: string;
   /** what is special about it, one sentence */
@@ -94,6 +96,7 @@ export const HOUSE: readonly RoomDef[] = [
   {
     id: 'kuchyn',
     name: 'Kuchyň',
+    at: 'v kuchyni',
     where: 'nad novinami',
     tip: 'Hrnce zvoní, kaktus padá. Miř vedle nich.',
     rush: { every: 26, lasts: 3.4, cover: 0.12, word: 'DRRRNN' },
@@ -108,6 +111,7 @@ export const HOUSE: readonly RoomDef[] = [
   {
     id: 'obyvak',
     name: 'Obývák',
+    at: 'v obýváku',
     where: 'u fotbalu',
     tip: 'Při gólu plácej, jak chceš. Ale nevypni televizi!',
     rush: { every: 17, lasts: 3.6, cover: 0.05, word: 'GÓÓÓL!' },
@@ -122,6 +126,7 @@ export const HOUSE: readonly RoomDef[] = [
   {
     id: 'koupelna',
     name: 'Koupelna',
+    at: 'v koupelně',
     where: 've vaně',
     tip: 'Všechno se tu rozléhá. Nejlíp je plácat ve vzduchu.',
     rush: { every: 24, lasts: 3.6, cover: 0.1, word: 'GLO GLO' },
@@ -136,6 +141,7 @@ export const HOUSE: readonly RoomDef[] = [
   {
     id: 'loznice',
     name: 'Ložnice',
+    at: 'v ložnici',
     where: 'v posteli',
     tip: 'Je tma. Baterka svítí tam, kam míříš. A budík zvoní!',
     rush: { every: 23, lasts: 4.6, cover: 0.08, word: 'TU-DUM TU-DUM' },
@@ -150,6 +156,7 @@ export const HOUSE: readonly RoomDef[] = [
   {
     id: 'zahrada',
     name: 'Zahrada',
+    at: 'na zahradě',
     where: 'v houpací síti',
     tip: 'Do vzduchu plácneš potichu. Trpaslíka ale nech stát.',
     rush: { every: 18, lasts: 3.8, cover: 0.25, gust: true, word: 'FÍÍÍÍ' },
@@ -164,6 +171,7 @@ export const HOUSE: readonly RoomDef[] = [
   {
     id: 'tabor',
     name: 'Tábor',
+    at: 'pod stanem',
     where: 've spacáku',
     tip: 'Až spustí žáby, neslyší táta ani sám sebe.',
     rush: { every: 18, lasts: 4.4, cover: 0.08, word: 'KVÁK KVÁK' },
@@ -184,19 +192,4 @@ export function planOf(room: RoomDef, night: number, depth: Depth): Plan {
   const d = room.nights[night]!;
   const p = pace((HOUSE.indexOf(room) * 5 + night) / (NIGHTS - 1), d);
   return { mode: 'dum', depth, ear: p.ear, snore: p.snore, waves: company(d, p), keep: Math.max(1, Math.round(p.group * 0.42)), bold: p.bold, speed: p.speed, patience: p.patience, rush: room.rush, gifts: d.gifts };
-}
-
-/** Waves without end: `level` grows from 0. */
-export function endless(level: number, pick: (list: readonly KindId[]) => KindId): KindId[] {
-  const size = Math.min(6, 2 + Math.floor(level / 3));
-  const pool: KindId[] = ['komar', 'komar', 'komar'];
-  if (level > 1) pool.push('rychlik');
-  if (level > 3) pool.push('tygrik', 'rychlik');
-  if (level > 5) pool.push('trubac');
-  if (level > 6) pool.push('nindza');
-  if (level > 8) pool.push('rytir', 'tygrik');
-  const out = Array.from({ length: size }, () => pick(pool));
-  if (level % 4 === 2) out.push('zlatak');
-  if (level % 7 === 5) out.push('svetluska');
-  return out;
 }

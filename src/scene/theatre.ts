@@ -61,6 +61,10 @@ export class Theatre {
   /** 0 … 1 the page gets dark around dad */
   gloom = 0;
   smile = false;
+  /** where on the page dad should be (shares), when a menu covers a part of it; nothing = the room as it is */
+  dadAt: [number, number] | null = null;
+  /** the picture jumps there at once instead of sliding */
+  cut = true;
   /** called when the room was built again for another shape of the window */
   onRoom: (room: RoomSet) => void = () => {};
   private sizeTimer = 0;
@@ -119,6 +123,7 @@ export class Theatre {
     this.portrait.wear(CAPS[id] ?? 'none');
     this.placeNet(room);
     this.fx.clear();
+    this.cut = true;
     this.camera(0, this.time, 0);
     this.onRoom(room);
     return room;
@@ -231,8 +236,8 @@ export class Theatre {
     const tickle = night?.bugs.some((b) => b.state === 'suck' || b.state === 'dive') ? 1 : 0;
     for (const d of [room.dad, this.portrait.dad]) {
       mimic(d.face, sleep, t, dt, { tickle, smile: this.smile });
-      if (night) d.bites = Math.min(8, night.score.bites);
-      else d.bites = 0;
+      d.bites = night ? Math.min(8, night.score.bites) : 0;
+      d.plugs.visible = !!night && (night.plan.depth === 'spunty' ? night.plan.mode !== 'dum' : night.active.has('spunty'));
     }
     room.dad.update(dt);
     this.portrait.update(dt, t, sleep.level, sleep.breath, sleep.state === 'awake');
@@ -301,6 +306,12 @@ export class Theatre {
     const f = c[2] / (c[2] - ear[2]);
     eye.focus = [c[0] + (ear[0] - c[0]) * f, c[1] + (ear[1] - 0.3 - c[1]) * f];
     eye.zoom = 1 + 0.035 * this.punch + 0.9 * this.near;
+    // the window slides so that dad is in the free part of the page
+    const way = this.dadAt ? [clamp((eye.focus[0] - size.left) / size.w - this.dadAt[0], -0.34, 0.34) * size.w, clamp((eye.focus[1] + 0.3 - size.bottom) / size.h - 1 + this.dadAt[1], -0.45, 0.3) * size.h] : [0, 0];
+    const slide = this.cut ? 1 : 1 - Math.exp(-dt * 6);
+    this.cut = false;
+    eye.pan[0] += (way[0]! - eye.pan[0]) * slide;
+    eye.pan[1] += (way[1]! - eye.pan[1]) * slide;
     const dx = this.lean[0] * 0.42 + Math.sin(t * 71) * 0.24 * s + Math.sin(t * 83) * rumble;
     const dy = this.lean[1] * 0.24 + Math.sin(t * 59) * 0.2 * s + Math.sin(t * 97) * rumble;
     eye.aim(size, dx, dy);

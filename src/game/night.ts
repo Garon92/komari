@@ -124,7 +124,12 @@ export interface Score {
   kinds: Partial<Record<KindId, number>>;
   knocks: string[];
   late: number;
+  /** blows that hit something, by hand */
+  hands: Record<number, number>;
 }
+
+/** What a noise was: a bite, singing … or `:` and what was hit, `#` and the thing that fell. */
+export type Cause = 'stipnuti' | 'zpev' | 'trubka' | 'tata' | 'helma' | 'oko' | `:${Stuff}` | `#${string}`;
 
 const near = (a: ArrayLike<number>, b: ArrayLike<number>): number => Math.hypot(a[0]! - b[0]!, a[1]! - b[1]!, a[2]! - b[2]!);
 /** Distance of a point from a ray, measured as it looks: things nearer to the eye are bigger. */
@@ -140,7 +145,7 @@ function off(r: Ray, p: ArrayLike<number>, depth: number): { d: number; t: numbe
 export class Night {
   readonly rng: Rng;
   readonly sleep: Sleep;
-  readonly score: Score = { points: 0, hits: 0, slaps: 0, misses: 0, bites: 0, best: 0, multi: 0, air: 0, covered: 0, shoos: 0, fled: 0, friends: 0, hurtFriends: 0, gifts: [], kinds: {}, knocks: [], late: 0 };
+  readonly score: Score = { points: 0, hits: 0, slaps: 0, misses: 0, bites: 0, best: 0, multi: 0, air: 0, covered: 0, shoos: 0, fled: 0, friends: 0, hurtFriends: 0, gifts: [], kinds: {}, knocks: [], late: 0, hands: {} };
   bugs: Bug[] = [];
   falling: Falling[] = [];
   /** running gifts and their seconds */
@@ -168,6 +173,8 @@ export class Night {
   private frogT = 0;
   private lampT = 0;
   tv = true;
+  /** how much each cause has kept him from sleeping in the last seconds */
+  private blame = new Map<Cause, number>();
   /** where the blue lamp hangs */
   readonly lampAt: V3;
 
@@ -210,6 +217,7 @@ export class Night {
     const slow = this.active.has('hodinky') ? 0.45 : 1;
     this.time += dt;
     for (const [k, v] of this.rest) this.rest.set(k, v - dt);
+    for (const [k, v] of this.blame) this.blame.set(k, v * (1 - dt * 0.22));
     const s = this.sleep.step(dt);
     if (s === 'peek') this.ev.push({ t: 'peek' });
     if (s === 'phew') this.ev.push({ t: 'phew' });
@@ -273,8 +281,29 @@ export class Night {
     if (this.over) return;
     this.over = 'lost';
     this.endT = 1.6;
+    if (why === 'caught') this.blame.set('oko', 1e6);
     this.sleep.caught();
     this.ev.push({ t: 'wake', why });
+  }
+
+  /** What woke him up most of all. */
+  get culprit(): Cause | null {
+    let best: Cause | null = null;
+    let top = 0;
+    for (const [k, v] of this.blame)
+      if (v > top) {
+        top = v;
+        best = k;
+      }
+    return best;
+  }
+
+  /** It is morning: whoever still flies goes home. */
+  win(): void {
+    if (this.over) return;
+    this.over = 'won';
+    this.endT = 1.5;
+    for (const b of this.bugs) if (b.state !== 'down' && b.state !== 'leave') this.leave(b);
   }
 
   private lose(): void {
@@ -295,6 +324,11 @@ export class Night {
     let n = this.enemies;
     for (let i = this.wave + 1; i < this.plan.waves.length; i++) n += this.plan.waves[i]!.filter((k) => k !== 'svetluska').length;
     return n;
+  }
+
+  /** Groups that have not come yet. */
+  get coming(): number {
+    return this.plan.waves.length - 1 - this.wave;
   }
 
   private schedule(dt: number): void {
@@ -546,7 +580,7 @@ export class Night {
         b.q[1] += Math.sin(this.time * 5) * dt * 0.4;
         this.steer(b, dt, speed * 0.3, 4);
         this.keepIn(b, dt);
-        this.loud(k.id === 'kralovna' ? 8 * dt : 9 * dt, b.p, true);
+        this.loud('zpev', k.id === 'kralovna' ? 8 * dt : 9 * dt, b.p, true);
         if (b.t > 2.7) {
           this.ev.push({ t: 'sing', bug: b, on: false });
           this.fly(b);
@@ -634,7 +668,7 @@ export class Night {
   }
 
   private toot(b: Bug, dt: number): void {
-    if (near(b.p, this.place.ear) < 2.6) this.loud(6.5 * dt, b.p, true);
+    if (near(b.p, this.place.ear) < 2.6) this.loud('trubka', 6.5 * dt, b.p, true);
   }
 
   private land(b: Bug): void {
@@ -678,7 +712,7 @@ export class Night {
     this.sleep.bitten();
     b.full = 1;
     this.ev.push({ t: 'bite', bug: b });
-    this.loud(this.plan.mode === 'pohoda' ? 0 : 17, b.p, true, true);
+    this.loud('stipnuti', this.plan.mode === 'pohoda' ? 0 : 17, b.p, true, true);
     if (b.kind.boss) {
       this.flee(b, b.spot!.at, 0.7);
       b.hunger = b.kind.patience;
@@ -697,11 +731,12 @@ export class Night {
   // ---------------------------------------------------------------- noise
 
   /** Something is heard. `hum` = goes on and on, no ring of its own. */
-  private loud(amount: number, from: ArrayLike<number>, hum = false, touch = false): number {
+  private loud(what: Cause, amount: number, from: ArrayLike<number>, hum = false, touch = false): number {
     if (this.active.has('spunty') || this.over) return 0;
     const r = this.plan.rush;
     const extra = (hum ? 1 : this.place.echo) * (this.rush && r ? r.cover : 1);
     const heard = this.sleep.hear(amount, extra, touch);
+    if (heard) this.blame.set(what, (this.blame.get(what) ?? 0) + heard);
     if (!hum) this.ev.push({ t: 'noise', from: [from[0]!, from[1]!, from[2]!], loud: amount, heard });
     return heard;
   }
@@ -769,10 +804,11 @@ export class Night {
     const loud = LOUD[stuff] * this.swatter.noise * (sitting.length && stuff !== 'skin' ? 0.8 : 1);
     this.ev.push({ t: 'slap', at, out, stuff, thing, hits: got.length, air, by, loud, covered });
     if (stuff === 'skin') this.ev.push({ t: 'dad' });
-    this.loud(stuff === 'skin' ? LOUD.skin * Math.min(1.1, this.swatter.noise) : loud, at, false, stuff === 'skin');
+    this.loud(stuff === 'skin' ? 'tata' : thing && wall.thing?.loose ? `#${thing}` : `:${stuff}`, stuff === 'skin' ? LOUD.skin * Math.min(1.1, this.swatter.noise) : loud, at, false, stuff === 'skin');
     if (thing) this.bump(wall, ray);
 
     let n = 0;
+    if (foes.length) this.score.hands[by] = (this.score.hands[by] ?? 0) + 1;
     for (const b of got) if (this.strikeBug(b, ray, air, covered)) n++;
     if (n > 1) {
       this.score.multi = Math.max(this.score.multi, n);
@@ -825,7 +861,7 @@ export class Night {
     if (th.loose.how === 'fall') this.gone.add(th.id);
     if (!this.score.knocks.includes(th.id)) this.score.knocks.push(th.id);
     this.ev.push({ t: 'knock', thing: th.id, push, word: th.loose.word ?? '', at: h.at });
-    this.loud(th.loose.noise, h.at);
+    this.loud(`#${th.id}`, th.loose.noise, h.at);
   }
 
   /** Returns true when he is done for. */
@@ -845,7 +881,7 @@ export class Night {
       this.hitCombo();
       this.daze(b, 0.9);
       this.ev.push({ t: 'clink', bug: b });
-      this.loud(9, b.p);
+      this.loud('helma', 9, b.p);
       return false;
     }
     if (this.drunk(b) > 0.75) this.score.late++;
