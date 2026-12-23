@@ -1,12 +1,31 @@
 /** What is heard when. (The sounds come next, for now everything is silent.) */
 import type { GiftId } from '../game/gifts';
+import type { RoomId } from '../game/house';
 import type { KindId } from '../game/kinds';
-import type { Bug, Ev, Night } from '../game/night';
+import type { Bug, Ev, Mode, Night } from '../game/night';
 import type { SwatterId } from '../game/swatters';
+import type { G92Settings } from '../kit/settings';
 import type { Theatre } from '../scene/theatre';
 
-/* eslint-disable */
+export interface Scene {
+  /** name of the screen */
+  page: string;
+  room: RoomId;
+  mode: Mode;
+  boss: boolean;
+  /** a sheet lies over it */
+  covered: boolean;
+}
+
 export class Sound {
+  /** 0 … 1 place in the beat */
+  beat = 0;
+  load(): void {}
+  tune(_s: G92Settings): void {}
+  sleep(_on: boolean): void {}
+  scene(_s: Scene): void {}
+  walk(_room: RoomId): void {}
+  tick(_dt: number): void {}
   ui(_name: string): void {}
   come(_b: Bug, _th: Theatre): void {}
   slap(_e: Extract<Ev, { t: 'slap' }>, _s: SwatterId, _x: number): void {}

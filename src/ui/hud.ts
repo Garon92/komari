@@ -4,8 +4,10 @@ import { ICON } from '../kit/game/ui';
 import { plural } from '../kit/cz';
 import { GIFTS, type GiftId } from '../game/gifts';
 import type { Night } from '../game/night';
+import { KINDS, type KindId } from '../game/kinds';
 import { PEEK_AT } from '../game/sleep';
 import { icon } from './icons';
+import { mug } from './parts';
 
 const PIPS = 12;
 /** height of the portrait against its width */
@@ -39,6 +41,15 @@ export class Hud {
   private lean = 0;
   /** 0 … 1: dad is up, the panel takes the whole page */
   private big = 0;
+  /** newcomers waiting to be introduced */
+  private guests: KindId[] = [];
+  private meetT = 0;
+  private card = h('div', { class: 'meet' });
+  /** stickers earned a moment ago */
+  private prizes: [Node, string][] = [];
+  private prizeT = 0;
+  private prize = h('div', { class: 'prize', role: 'status' });
+  private entry: { el: HTMLElement; t: number; done: () => void } | null = null;
 
   constructor(o: { pause: () => void }) {
     const meter = h('div', { class: 'meter', role: 'meter', 'aria-label': 'Jak lehce táta spí', 'aria-valuemin': 0, 'aria-valuemax': 100 });
@@ -51,9 +62,11 @@ export class Hud {
     this.frame = h('div', { class: 'face' }, this.face, meter, this.say);
     this.count = h('div', { class: 'count' }, icon('komar'), this.left);
     this.el = h(
-      'section', { class: 'hud', 'aria-label': 'Hra' },
+      'section', { class: 'hud', 'aria-label': 'Hra', 'data-nav': 'off' },
       h('div', { class: 'hud__top' }, this.slot, h('div', { class: 'hud__mid' }, this.gifts), h('div', { class: 'hud__right' }, h('button', { type: 'button', class: 'round', 'aria-label': 'Pauza', 'data-nav': 'off', onclick: o.pause, html: ICON.pause }), h('div', { class: 'tags' }, this.clock, this.count, h('div', { class: 'score' }, this.points, this.times)))),
       this.boss,
+      this.card,
+      this.prize,
       this.note,
       this.frame,
     );
@@ -67,7 +80,75 @@ export class Hud {
     this.boss.classList.remove('is-on');
     this.gifts.replaceChildren();
     this.rows.clear();
-    this.hush();
+    this.entry?.el.remove();
+    this.entry = null;
+    this.clear();
+  }
+
+  /** Somebody new: a small card, the game goes on. */
+  meet(id: KindId): void {
+    this.guests.push(id);
+  }
+
+  /** A new sticker lands on the page under the points. */
+  award(pic: Node, name: string): void {
+    this.prizes.push([pic, name]);
+  }
+
+  private stick(dt: number): void {
+    this.prizeT -= dt;
+    if (this.prizeT <= 0) this.prize.classList.remove('is-on');
+    // one thing at a time: on a phone they would lie over each other
+    if (this.prizeT > -0.3 || !this.prizes.length || this.meetT > 0) return;
+    const [pic, name] = this.prizes.shift()!;
+    this.prize.replaceChildren(pic, h('b', null, name));
+    this.prize.classList.add('is-on');
+    this.prizeT = 2.6;
+  }
+
+  private greet(dt: number): void {
+    if (this.meetT > 0) {
+      this.meetT -= dt;
+      if (this.meetT <= 0) this.card.classList.remove('is-on');
+      return;
+    }
+    // a breath between two cards
+    this.meetT -= dt;
+    const id = this.guests[0];
+    if (!id || this.meetT > -0.35 || this.prizeT > 0) return;
+    this.guests.shift();
+    const k = KINDS[id];
+    this.card.replaceChildren(mug(id), h('span', null, h('small', null, k.tame ? 'Host' : 'Nový záporák!'), h('b', null, k.name), h('span', null, k.tip)));
+    this.card.classList.add('is-on');
+    this.meetT = 4.6;
+  }
+
+  /** The night stops and somebody important walks in. */
+  intro(id: KindId, done: () => void): void {
+    this.entry?.el.remove();
+    const k = KINDS[id];
+    const el = h('div', { class: 'intro' }, h('div', { class: 'intro__band' }), mug(id, true, 'intro__mug'), h('div', { class: 'intro__name' }, h('small', null, id === 'kralovna' ? 'Všichni povstaňte!' : 'Přichází…'), h('b', null, k.name), h('span', null, k.line)));
+    this.el.append(el);
+    this.entry = { el, t: 2.7, done };
+  }
+
+  /** A tap ends the introduction. */
+  skip(): boolean {
+    if (!this.entry || this.entry.t > 2.2) return !!this.entry;
+    this.entry.t = Math.min(this.entry.t, 0.26);
+    return true;
+  }
+
+  /** Runs even when the night stands still. */
+  tick(dt: number): void {
+    const e = this.entry;
+    if (!e) return;
+    e.t -= dt;
+    if (e.t < 0.26) e.el.classList.add('is-out');
+    if (e.t > 0) return;
+    e.el.remove();
+    this.entry = null;
+    e.done();
   }
 
   /** Where the portrait should be drawn, CSS pixels on the page. */
@@ -113,6 +194,16 @@ export class Hud {
     this.noteT = 0;
   }
 
+  /** Dad is up: nothing else matters now. */
+  clear(): void {
+    this.hush();
+    this.guests = [];
+    this.prizes = [];
+    this.meetT = this.prizeT = 0;
+    this.card.classList.remove('is-on');
+    this.prize.classList.remove('is-on');
+  }
+
   get telling(): boolean {
     return this.noteT > 0;
   }
@@ -126,6 +217,8 @@ export class Hud {
 
   update(n: Night, dt: number, clock = ''): void {
     const w = this.was;
+    this.greet(dt);
+    this.stick(dt);
     if (this.noteT > 0 && (this.noteT -= dt * 1000) <= 0) this.note.classList.remove('is-on');
     const { state: asleep } = n.sleep;
     this.lean += ((asleep === 'peek' ? 1 : 0) - this.lean) * (1 - Math.exp(-dt * 12));
@@ -144,9 +237,11 @@ export class Hud {
       this.frame.dataset.state = state;
       this.say.textContent = { awake: 'VZHŮRU!', peek: 'ANI HNUTÍ!', snore: 'CHRÁPE', light: 'PSST!', sleep: '' }[state];
     }
-    const left = n.plan.time ? n.score.hits : n.remaining;
+    // in the house they are counted down, in the endless modes up
+    const up = n.plan.mode !== 'dum';
+    const left = up ? n.score.hits : n.remaining;
     if (left !== w.left) {
-      if (w.left >= 0 && (left < w.left || n.plan.time)) this.bump(this.count);
+      if (w.left >= 0 && (left < w.left || up)) this.bump(this.count);
       w.left = left;
       this.left.textContent = String(left);
       this.count.title = `${left} ${plural(left, 'komár', 'komáři', 'komárů')}`;

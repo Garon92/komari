@@ -155,6 +155,7 @@ export function ink(o: InkOptions = {}, own = false): THREE.MeshLambertMaterial 
         float power = max(lamp.r, max(lamp.g, lamp.b));
         vec3 hue = mix(vec3(1.0), lamp / max(power, 0.001), uTint);
         float cover = clamp((power - uSteps.x) / (uSteps.y - uSteps.x), 0.0, 1.0);
+        ${o.front ? '// the reader holds a small lamp of his own: the hand never drowns in the dark\nfloat own = smoothstep(-0.35, 0.75, dot(normal, vec3(-0.45, 0.55, 0.7)));\nhue = mix(vec3(1.0, 0.97, 0.9), hue, cover);\ncover = max(cover, own);' : ''}
         float lit = printed(gl_FragCoord.xy, uCell, cover);
         vec3 toneDark = inkBase * uDark;
         vec3 toneLit = inkBase * hue;

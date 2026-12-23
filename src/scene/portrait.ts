@@ -1,8 +1,9 @@
 /** Dad's face in a panel of its own: the sleep meter of the game. The colder the paper, the deeper he sleeps. */
 import * as THREE from 'three';
-import { place } from '../kit/game/three/paint';
+import { ball, place, weld } from '../kit/game/three/paint';
 import { discard } from '../kit/game/three/stage';
-import { Dad, torso, pyjamas, type Cap } from './dad';
+import { Dad, pyjamas, SKIN, torso, type Cap } from './dad';
+import { worm } from './forms';
 import { ink, tone } from './ink';
 import { Press } from './press';
 import type { RoomLight } from './scenery';
@@ -18,6 +19,8 @@ export class Portrait {
   private mood = { value: 0 };
   private alarm = { value: 0 };
   private chest: THREE.Mesh;
+  /** in the bathroom there is no pyjama to wear */
+  private bare: THREE.Mesh;
   private neck = new THREE.Group();
   dad: Dad;
   private cap: Cap = 'none';
@@ -52,7 +55,18 @@ export class Portrait {
     );
     this.chest = new THREE.Mesh(torso(2.3, 1.7, 1.2), ink({ coat: pyjamas('x', 0.3) }));
     this.chest.position.set(0, -1.32, -0.35);
-    this.scene.add(this.chest, this.neck);
+    this.bare = new THREE.Mesh(
+      weld([
+        tone(torso(2.3, 1.7, 1.2), SKIN, { part: 'bare' }),
+        ...[-0.2, -0.07, 0.07, 0.2].map((x, i) => tone(worm([[x, 0.42, 0.52], [x * 1.3 + 0.04, 0.38, 0.6], [x * 1.5 - 0.02, 0.32, 0.6]], [0.012, 0.012, 0.006], 6, 5), '#5b3a2e', { part: `fuzz${i}` })),
+        // foam that has not slid down yet
+        ...([[0.86, 0.66, 0.2, 0.2], [0.66, 0.78, 0.24, 0.15], [1.02, 0.5, 0.3, 0.16], [0.84, 0.54, 0.44, 0.13], [-0.98, 0.56, 0.3, 0.14], [-0.86, 0.68, 0.24, 0.1]] as const).map(([x, y, z, k], i) => tone(place(ball(k, 3), { x, y, z }), '#ffffff', { part: `foam${i}`, shine: 0.4 })),
+      ]),
+      ink(),
+    );
+    this.bare.position.copy(this.chest.position);
+    this.bare.visible = false;
+    this.scene.add(this.chest, this.bare, this.neck);
     this.dad = new Dad('none');
     this.neck.add(this.dad.head);
     this.cam.position.set(0, 0.06, 5.2);
@@ -62,6 +76,8 @@ export class Portrait {
   wear(cap: Cap): void {
     if (cap === this.cap) return;
     this.cap = cap;
+    this.bare.visible = cap === 'towel';
+    this.chest.visible = !this.bare.visible;
     const old = this.dad;
     this.dad = new Dad(cap === 'nightcapL' ? 'nightcap' : cap);
     Object.assign(this.dad.face, old.face);
@@ -91,6 +107,7 @@ export class Portrait {
     this.alarm.value = awake ? 1 : 0;
     this.jolt = Math.max(0, this.jolt - dt * 3.2);
     this.chest.scale.set(1 + 0.02 * breath, 1 + 0.05 * breath, 1 + 0.05 * breath);
+    this.bare.scale.copy(this.chest.scale);
     const shake = awake ? 1 : this.jolt;
     this.neck.position.set(Math.sin(t * 61) * 0.035 * shake, 0.035 * breath - 0.06 + Math.sin(t * 47) * 0.03 * shake, awake ? 0.35 : 0);
     // he sleeps with the head on his shoulder

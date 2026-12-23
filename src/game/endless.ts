@@ -117,6 +117,6 @@ export function calm(room: RoomDef, seed = (Math.random() * 2 ** 32) >>> 0): Dir
 export const MODES: Record<Exclude<Mode, 'dum'>, { name: string; line: string }> = {
   rano: { name: 'Do rána', line: 'Od deseti do šesti. A táta je náměsíčný.' },
   minuta: { name: 'Minutovka', line: 'Šedesát vteřin. Táta má špunty, tak do nich!' },
-  pohoda: { name: 'Pohoda', line: 'Bez spěchu a bez prohry. Pro nejmenší i pro unavené.' },
+  pohoda: { name: 'Pohoda', line: 'Tady se nedá prohrát. Pro nejmenší i pro unavené.' },
 };
 export const ALL_ROOMS: readonly RoomId[] = HOUSE.map((r) => r.id);

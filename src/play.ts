@@ -27,6 +27,8 @@ export interface PlayOptions {
   clock?: (n: Night) => string;
   /** fingers instead of a mouse */
   touch: () => boolean;
+  /** somebody else plays behind the cover: no captions, no big words */
+  demo?: boolean;
 }
 
 interface Pointer {
@@ -49,8 +51,8 @@ export class Play {
   private singT = 0;
   private hintT = 0;
   private lastTouch = false;
-  /** the reader looks at a card: nothing moves */
-  paused = false;
+  /** why the night stands still */
+  readonly hold = new Set<'sheet' | 'boss' | 'walk'>();
   private ended = false;
   private taught = 0;
 
@@ -62,7 +64,8 @@ export class Play {
     private input: Input,
     private o: PlayOptions,
   ) {
-    this.night = new Night(th.room, { ...o.plan, swatter: swatterById(o.swatter) });
+    // the same plan, not a copy: in the endless modes the director changes it while the night goes on
+    this.night = new Night(th.room, Object.assign(o.plan, { swatter: swatterById(o.swatter) }));
     th.night = this.night;
     th.smile = false;
     th.nearTo = 0;
@@ -114,6 +117,13 @@ export class Play {
     this.night.hover(by, null);
   }
 
+  /** Dad walks in his sleep (Do rána). */
+  enter(room: RoomDef): void {
+    this.o.room = room;
+    this.th.show(room.id);
+    this.words.clear();
+  }
+
   /** Somebody who can be slapped without waiting whether it will be a swipe. */
   sure(u: number, v: number): boolean {
     const list = this.night.under(this.th.ray(u, v));
@@ -121,7 +131,7 @@ export class Play {
   }
 
   slap(by: number, u: number, v: number, device: Device): void {
-    if (this.paused || this.ended) return;
+    if (this.hold.size || this.ended) return;
     this.lastTouch = device === 'touch';
     const p = this.move(by, u, v, device);
     if (device !== 'touch') p.shown = true;
@@ -129,7 +139,7 @@ export class Play {
   }
 
   wave(by: number, u: number, v: number, device: Device): void {
-    if (this.paused || this.ended) return;
+    if (this.hold.size || this.ended) return;
     const p = this.move(by, u, v, device);
     if (this.night.shoo(by, p.ray)) return;
     if (device === 'keys') this.sound.wave();
@@ -165,7 +175,8 @@ export class Play {
 
   step(dt: number): void {
     const { night, th } = this;
-    if (!this.paused) {
+    this.hud.tick(dt);
+    if (!this.hold.size) {
       this.steer(dt);
       this.stop -= dt;
       if (this.stop <= 0) night.step(dt);
@@ -240,6 +251,7 @@ export class Play {
 
   /** Dad talks out of his sleep. */
   private dad(text: string, loud = false, ms = 2300): void {
+    if (this.night.over === 'lost') return;
     const [x, y] = this.th.onPage(this.th.room.ear);
     // no room above him: the balloon goes under
     const below = y < 0.3;
@@ -376,7 +388,7 @@ export class Play {
         th.press.u.uFlash.value = 0.7;
         // the balloon hangs over the big panel, see Hud.window
         words.speak(pick(AWAKE[e.why]), 0.5, th.size.tall ? 0.33 : 0.27, { loud: true, ms: 9000 });
-        hud.hush();
+        hud.clear();
         sound.wake();
         break;
       case 'drop':
@@ -408,6 +420,7 @@ export class Play {
         }
         break;
       case 'combo':
+        if (this.o.demo) break;
         if (e.n >= 5) words.say(e.n % 10 === 0 ? `SÉRIE ${e.n}!` : `${e.n} V ŘADĚ!`, { kind: 'good', x: 0.5, y: 0.3, size: 0.8 + Math.min(0.4, e.n / 60), tilt: 4 });
         sound.combo(e.n);
         break;
@@ -415,6 +428,7 @@ export class Play {
         sound.broken();
         break;
       case 'multi': {
+        if (this.o.demo) break;
         const [x, y] = this.say(e.at, 0.17);
         words.say(MULTI[Math.min(e.n, MULTI.length - 1)]!, { kind: 'good', x, y, size: 0.95, burst: true, ms: 1300 });
         sound.multi(e.n);
@@ -422,6 +436,11 @@ export class Play {
       }
       case 'boss':
         sound.boss(e.bug.kind.id);
+        // the twins walk in together
+        if (this.hold.has('boss')) break;
+        this.hold.add('boss');
+        words.clear();
+        hud.intro(e.bug.kind.id, () => this.hold.delete('boss'));
         break;
       case 'end':
         this.ended = true;
@@ -479,13 +498,14 @@ export class Play {
   // ---------------------------------------------------------------- captions for beginners
 
   tip(key: string, html: string, ms = 5200): void {
-    if (this.o.knows(key) || this.night.over) return;
+    if (this.o.demo || this.o.knows(key) || this.night.over) return;
     this.o.learn(key);
     this.hud.tell(html, ms);
   }
 
   private teach(dt: number): void {
     const { night } = this;
+    if (this.o.demo) return;
     this.hintT += dt;
     if (this.taught === 0 && this.hintT > 0.4) {
       this.taught = 1;

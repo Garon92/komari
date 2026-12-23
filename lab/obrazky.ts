@@ -1,12 +1,11 @@
 /** Pictures for the pages of the comic: /komari/lab/obrazky.html?co=pokoj-kuchyn&w=400&h=300 (rooms, zacatek-1…4, konec-1…4) */
 import * as THREE from 'three';
-import { ball, box as cube, clock, disc, place, ring, tube } from '../src/kit/game/three/paint';
+import { ball, box as cube, clock, disc, place, ring } from '../src/kit/game/three/paint';
 import { KINDS, type KindId } from '../src/game/kinds';
 import type { Bug, BugState } from '../src/game/night';
 import { sizeFor, type P3, type Size } from '../src/game/place';
-import { Dad, hand, limb, pyjamas, torso } from '../src/scene/dad';
+import { Dad, foot, hand, limb, pyjamas, torso } from '../src/scene/dad';
 import { cushion, cut, pair, rod, type G } from '../src/scene/forms';
-import { glass } from '../src/scene/glass';
 import { ink, tone } from '../src/scene/ink';
 import * as P from '../src/scene/props';
 import { ROOMS } from '../src/scene/rooms';
@@ -14,7 +13,6 @@ import { at, Scenery, type RoomLight, type RoomSet } from '../src/scene/scenery'
 import { nightSky } from '../src/scene/sky';
 import { fist, swatterOf } from '../src/scene/swatter';
 import { Swarm } from '../src/scene/swarm';
-import { Frog } from '../src/scene/tools';
 import { Press } from '../src/scene/press';
 import { Eye, Light } from '../src/scene/view';
 
@@ -57,7 +55,6 @@ function show(room: RoomSet, l: Partial<RoomLight> = {}): RoomSet {
   light.apply();
   return room;
 }
-const breathe = { breath: 0.7, snore: 0.8, awake: 0, wind: 0, beat: 0, rush: 0 };
 
 /** close to one place of the back wall */
 function look(at: P3, z: number, sz: Size = size): void {
@@ -261,11 +258,116 @@ const PICTURES: Record<string, () => void> = {
     g.scale.setScalar(1.3);
     scene.add(g);
     bug('komar', [-1.3, 0.62, 0.75], { state: 'sit', out: [0, 1, 0.25], seed: 1 });
-    void hand;
-    void tube;
-    void glass;
-    void Frog;
   },
+};
+
+// ---------------------------------------------------------------- the three modes, each for a tall and for a wide panel
+const wide = W / H > 1.4;
+const NIGHT: RoomLight = { ...STAGE, from: [-5, 7, 7], to: [0.4, 1.6, 0], cone: 0.5, soft: 0.7, color: '#c8d4ff', power: 1.12, sky: '#8f9cff', ground: '#4a3a8a', fill: 0.16, dark: '#4a4aa0', rim: '#ffd98a', rimK: 0.5, air: '#1a1a5c' };
+
+PICTURES['rezim-rano'] = () => {
+  // he walks in his sleep, the mosquitoes go in line behind him
+  const s = new Scenery(size);
+  s.mesh(tone(place(cube(30, 16, 0.2), { y: 6, z: -1.7 }), '#6a58b8', { part: 'wall' }), { coat: P.PATTERN.stripes(0.9, [0.35, 0.28, 0.63]), coatDefs: P.LINES }, s.root, false);
+  s.mesh(tone(place(cube(30, 0.2, 20), { y: -0.1, z: 8.2 }), '#9a6a4a', { part: 'floor' }), { coat: P.PATTERN.boards(0.55, [0.42, 0.26, 0.2]), coatDefs: P.LINES }, s.root, false);
+  s.mesh(tone(place(cube(30, 0.34, 0.1), { y: 0.17, z: -1.55 }), '#fff3dd', { part: 'skirt' }), {}, s.root, false);
+  const wx = wide ? -3.3 : -1.15;
+  s.back(at(P.nightWindow(1.9, 2.3, { sill: true, moon: [0.25, 0.42, 0.42] }), { x: wx, y: 3.7, z: -1.58 }));
+  s.back(at(P.picture(0.95, 0.8, '#ffd23e', 'granny'), { x: wide ? 2.5 : 1.75, y: 4.55, z: -1.58, rz: -0.12 }));
+  s.mesh(tone(place(cube(26, 0.04, 2.1), { y: 0.02, z: 1.0 }), '#d8405a', { part: 'rug' }), { coat: '{ float e = abs(vAt.z - 1.0); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(1.0, 0.85, 0.5), step(0.82, e) * step(e, 0.92)); }' }, s.root, false);
+  show(s.done('chodba', new Dad(), NIGHT, [0, 1, 0]));
+  const g = new THREE.Group();
+  const d = new Dad('nightcap');
+  Object.assign(d.face, { mouth: 0.62, brow: 0.35 });
+  d.head.position.set(0.02, 3.52, 0.12);
+  d.head.rotation.set(-0.12, 0.05, 0.16);
+  d.head.scale.setScalar(1.18);
+  d.update(0.01);
+  g.add(d.head);
+  const put = (x: THREE.Mesh, at?: P3) => {
+    x.removeFromParent();
+    if (at) x.position.set(...at);
+    g.add(x);
+  };
+  put(add(torso(1.85, 2.15, 1.5), { coat: pyjamas('x', 0.34) }), [0, 2.02, 0]);
+  put(add([
+    ...limb([[-0.42, 1.3, 0], [-0.47, 0.78, -0.12], [-0.46, 0.3, -0.42]], 0.34, 0.25, ['#4f7de0', '#ffffff'], 6, 'nl'),
+    ...limb([[0.42, 1.3, 0.05], [0.47, 0.85, 0.4], [0.46, 0.26, 0.42]], 0.34, 0.25, ['#4f7de0', '#ffffff'], 6, 'nr'),
+    ...at(foot('nf0', -1), { x: -0.46, y: 0.2, z: -0.5, rx: 0.55 }),
+    ...at(foot('nf1', 1), { x: 0.46, y: 0.12, z: 0.42 }),
+    ...limb([[-0.78, 2.62, 0.3], [-0.84, 2.6, 0.95], [-0.62, 2.66, 1.72]], 0.27, 0.19, ['#ffffff', '#4f7de0'], 7, 'al'),
+    ...limb([[0.78, 2.62, 0.3], [0.84, 2.72, 0.95], [0.6, 2.86, 1.68]], 0.27, 0.19, ['#ffffff', '#4f7de0'], 7, 'ar'),
+    ...at(hand('ahl', 0.9), { x: -0.62, y: 2.66, z: 1.72, ry: -Math.PI / 2, rz: -0.75, s: 1.15 }),
+    ...at(hand('ahr', 0.9), { x: 0.6, y: 2.86, z: 1.68, ry: -Math.PI / 2, rz: -0.75, s: 1.15 }),
+    ...at(P.teddy(), { x: -0.62, y: 1.42, z: 2.02, s: 0.86, ry: 0.2, rz: 0.15 }),
+  ]));
+  g.position.set(0.25, 0, 0.6);
+  g.rotation.y = 0.72;
+  scene.add(g);
+  ([[-1.5, 2.7, 0.9], [-2.35, 2.35, 0.7], [-3.15, 2.62, 0.5], [-3.95, 2.3, 0.3], [-4.7, 2.55, 0.2]] as P3[]).forEach((p, i) => bug(i === 2 ? 'tygrik' : 'komar', p, { v: [1.4, 0, 0.5], seed: i * 1.7 }));
+  if (wide) studio(13.4, 2.42, 1.9, 23);
+  else studio(17.4, 1.35, 0.35, 26);
+  light.set(NIGHT);
+  light.apply();
+};
+PICTURES['rezim-minuta'] = () => {
+  const [cx, cy] = [0, 0.4];
+  if (wide) studio(9, 0.42, 1.72, 21);
+  else studio(9.6, -0.32, 0, 30);
+  sheet('#ff5638', '#ff8b3d', -2.6, [cx, cy], 15);
+  const g = new THREE.Group();
+  const c = add(P.alarmClock());
+  c.removeFromParent();
+  c.position.y = -0.36;
+  g.add(c);
+  g.position.set(cx, cy, 0);
+  g.rotation.set(0.05, -0.22, -0.13);
+  g.scale.setScalar(wide ? 3.05 : 3.3);
+  scene.add(g);
+  // it rings
+  for (const k of [-1, 1]) add([0, 1, 2].map((i) => { const a = 0.95 + i * 0.27; return tone(place(rod([0, 0, 0], [k * Math.cos(a) * 0.34, Math.sin(a) * 0.34, 0], 0.045, 0.02, 6), { x: cx - 0.12 + k * Math.cos(a) * 1.34, y: cy + 0.24 + Math.sin(a) * 1.22, z: 0.3 }), '#ffffff', { glow: 1, part: `r${k}${i}` }); }));
+  const ringOf: [KindId, number, number, number][] = [['komar', 200, 2.35, 0.9], ['rychlik', 155, 2.25, 0.2], ['tygrik', 25, 2.3, 0.5], ['komar', 335, 2.35, 1.0], ['komar', 262, 2.0, 1.7], ['trubac', 300, 2.75, 0.2], ['komar', 230, 2.9, 0.1], ['komar', 5, 2.75, -0.4], ['komar', 178, 2.95, -0.5]];
+  ringOf.forEach(([k, a, r, z], i) => {
+    const t = (a / 180) * Math.PI;
+    // they circle around the clock
+    bug(k, [cx + Math.cos(t) * r * (wide ? 0.74 : 0.68), cy + Math.sin(t) * r * (wide ? 0.62 : 0.8), z], { v: [-Math.sin(t) * 1.6, Math.cos(t) * 0.7, 0.2], seed: i * 2.1 });
+  });
+};
+PICTURES['rezim-pohoda'] = () => {
+  if (wide) studio(14.4, 0.12, 2.62, 21);
+  else studio(14.6, -0.72, 0.12, 27);
+  sheet('#4cc3f0', '#7ad8f8', -3.4, [0, 0.6], 13);
+  // a cloud of his own
+  const puffs: [number, number, number, number][] = [[-2.0, -0.75, 0, 0.85], [-1.05, -0.95, 0.35, 1.0], [0.1, -1.0, 0.3, 1.1], [1.2, -0.92, 0.3, 1.0], [2.15, -0.72, 0, 0.82], [-0.5, -1.35, 0.55, 0.85], [0.75, -1.4, 0.5, 0.85], [-1.6, -0.45, -0.7, 0.8], [1.7, -0.42, -0.7, 0.8], [0, -0.4, -0.9, 0.95]];
+  add(puffs.map(([x, y, z, k]) => tone(place(ball(k, 4), { x, y, z, sy: 0.72 }), '#ffffff', { part: 'cloud', glow: 0.12 })));
+  const g = new THREE.Group();
+  const d = new Dad('nightcapL');
+  Object.assign(d.face, { mouth: 0.5, brow: 0.5, bubble: 1.15 });
+  d.plugs.visible = true;
+  d.head.position.set(-1.42, 0.52, 0.55);
+  d.head.rotation.set(-0.08, 0.14, 0.62);
+  d.head.scale.setScalar(1.12);
+  d.update(0.01);
+  g.add(d.head);
+  const belly = add(torso(2.45, 1.55, 1.5), { coat: pyjamas('x', 0.34) });
+  belly.removeFromParent();
+  belly.position.set(0.1, 0.32, 0.2);
+  belly.rotation.z = -0.05;
+  g.add(belly);
+  const rest = add([
+    ...limb([[-0.75, 0.62, 0.7], [-0.55, 0.35, 1.12], [-0.6, -0.35, 1.36], [-0.5, -0.95, 1.42]], 0.23, 0.16, ['#ffffff', '#4f7de0'], 7, 'pa'),
+    ...at(hand('ph', 0.6), { x: -0.5, y: -0.93, z: 1.42, rz: -Math.PI / 2, ry: 0.35 }),
+    ...limb([[0.95, 0.22, 0.45], [1.6, 0.36, 0.55], [2.2, 0.28, 0.62]], 0.32, 0.21, ['#4f7de0', '#ffffff'], 6, 'pl'),
+    ...limb([[0.95, 0.2, -0.15], [1.65, 0.5, -0.1], [2.25, 0.5, 0.0]], 0.32, 0.21, ['#4f7de0', '#ffffff'], 6, 'pr'),
+    ...at(foot('pf0', 1), { x: 2.32, y: 0.26, z: 0.62, rx: -Math.PI / 2 + 0.25, ry: 0.55 }),
+    ...at(foot('pf1', -1), { x: 2.36, y: 0.5, z: 0.02, rx: -Math.PI / 2 + 0.25, ry: 0.55 }),
+  ]);
+  rest.removeFromParent();
+  g.add(rest);
+  scene.add(g);
+  bug('komar', [0.35, 1.22, 0.35], { state: 'sit', out: [0.05, 1, 0.1], seed: 1 });
+  bug('komar', [1.75, 1.75, -0.2], { v: [-1, 0.1, 0.3], seed: 4 });
+  bug('tygrik', [-2.6, 1.9, -0.4], { v: [1, 0, 0.3], seed: 7 });
 };
 
 for (const id of Object.keys(ROOMS))
@@ -282,15 +384,10 @@ for (const id of Object.keys(ROOMS))
 
 clock.value = Number(q.get('t') ?? 2.35);
 PICTURES[what]!();
-let room: RoomSet | null = null;
-scene.traverse((n) => void n);
-room = null;
-void room;
 for (let i = 0; i < 30; i++) swarm.update(bugs, 1 / 60, clock.value);
 eye.focus = focus;
 eye.zoom = zoom;
 eye.aim(size, 0, 0);
-void breathe;
 // the first print compiles, the second one is right
 for (let i = 0; i < 2; i++) press.render(r, scene, cam);
 Object.assign(window, { scene, THREE, press });
