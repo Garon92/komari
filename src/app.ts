@@ -200,7 +200,7 @@ export class App {
   private arrange(): void {
     const { width, height } = this.theatre.stage;
     const tall = width / height < 1;
-    const where: Record<string, [number, number]> = tall ? { title: [0.5, 0.56], noc: [0.5, 0.2] } : { title: [0.69, 0.6], noc: [0.31, 0.6] };
+    const where: Record<string, [number, number]> = tall ? { title: [0.5, this.title.gap ?? 0.56], noc: [0.5, 0.2] } : { title: [0.69, 0.6], noc: [0.31, 0.6] };
     this.theatre.dadAt = where[this.ui.current ?? ''] ?? (this.ui.current === 'vysledek' ? this.theatre.dadAt : null);
   }
 

@@ -26,20 +26,23 @@ export class Title {
   private where = h('small');
   private stars = h('small');
   private album = h('small');
+  private name = h('div', { class: 'cover' }, logo(), h('p', { class: 'cap cover__sub' }, 'Nevzbuď tátu!'));
+  private nav = h('nav', { class: 'menu', 'aria-label': 'Hlavní nabídka' });
 
   constructor(ui: GameUi, private save: Save, o: TitleActions) {
     const chip = (id: 'dum' | 'rezimy' | 'album', name: string, pic: Parameters<typeof icon>[0], sub: HTMLElement) =>
       h('button', { type: 'button', class: 'chip', 'data-sound': 'page', onclick: () => o.go(id) }, icon(pic), h('span', null, h('b', null, name), sub));
+    this.nav.append(
+      h('button', { type: 'button', class: 'gk-btn gk-btn--main go', 'data-focus': true, 'data-sound': 'go', onclick: o.play }, h('span', null, 'Hrát'), this.where),
+      h('div', { class: 'menu__row' }, chip('dum', 'Dům', 'dum', this.stars), chip('rezimy', 'Režimy', 'budik', h('small', null, 'tři další hry')), chip('album', 'Album', 'album', this.album)),
+    );
     const home = ui.homeLink('GARON.CZ');
     this.el = h(
       'section', { class: 'title', 'aria-label': 'Komáři' },
       h('div', { class: 'corner' }, home ?? h('span', { class: 'gk-home' }, 'GARON.CZ'), h('span', { class: 'corner__pic' }, icon('tata')), h('span', { class: 'corner__no' }, h('b', null, 'č. 1'), h('span', null, '0 Kč'))),
-      h('div', { class: 'cover' }, logo(), h('p', { class: 'cap cover__sub' }, 'Nevzbuď tátu!')),
+      this.name,
       h('div', { class: 'badge', 'aria-hidden': 'true' }, h('i'), h('i'), h('span', null, h('b', null, '30'), ' nocí', h('br'), h('b', null, '6'), ' bossů')),
-      h('nav', { class: 'menu', 'aria-label': 'Hlavní nabídka' },
-        h('button', { type: 'button', class: 'gk-btn gk-btn--main go', 'data-focus': true, 'data-sound': 'go', onclick: o.play }, h('span', null, 'Hrát'), this.where),
-        h('div', { class: 'menu__row' }, chip('dum', 'Dům', 'dum', this.stars), chip('rezimy', 'Režimy', 'budik', h('small', null, 'Do rána i na minutu')), chip('album', 'Album', 'album', this.album)),
-      ),
+      this.nav,
       h('div', { class: 'title__tools' },
         h('button', { type: 'button', class: 'round', 'aria-label': 'Jak se hraje', 'data-sound': 'open', onclick: o.help, html: ICON.help }),
         h('button', { type: 'button', class: 'round', 'aria-label': 'Nastavení', 'data-sound': 'open', onclick: o.settings, html: ICON.gear }),
@@ -47,11 +50,17 @@ export class Title {
     );
   }
 
+  /** the middle of what the name and the buttons leave free on a tall page, a share of its height */
+  get gap(): number | null {
+    const [page, name, nav] = [this.el, this.name, this.nav].map((e) => e.getBoundingClientRect());
+    return page!.height && nav!.top > name!.bottom ? ((name!.bottom + nav!.top) / 2 - page!.top) / page!.height + 0.02 : null;
+  }
+
   refresh(stickers: number, of: number): void {
     const { stars } = this.save.data;
     const at = next(stars);
     this.where.textContent = at ? (Object.keys(stars).length ? `${roomDef(at.room).name}, ${at.night + 1}. noc` : 'první noc') : 'všechny noci hotové';
     this.stars.replaceChildren(h('i', { class: 'star is-on', html: STAR }), ` ${this.save.stars} z ${ALL_STARS}`);
-    this.album.textContent = `${stickers} z ${of} samolepek`;
+    this.album.replaceChildren(`${stickers} z ${of}`, h('span', { class: 'chip__what' }, ' samolepek'));
   }
 }

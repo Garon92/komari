@@ -222,6 +222,8 @@
 .chip span { display: grid; gap: 1px; }
 .chip b { font: 400 1.32rem / 1.05 var(--gk-display); letter-spacing: 0.03em; }
 .chip small { font-size: 0.78rem; font-weight: 600; opacity: 0.8; }
+.chip small span { display: inline; }
+@media (max-width: 560px), (max-height: 520px) { .chip__what { display: none !important; } }
 @media (hover: hover) { .chip:hover { background: #fff; } }
 .title__tools { right: calc(var(--safe-r) + 20px); top: calc(var(--safe-t) + 18px); display: flex; gap: 12px; }
 @media (max-aspect-ratio: 1/1) {
@@ -239,6 +241,17 @@
   .badge { right: calc(var(--safe-r) + 10px); bottom: auto; top: 37%; width: min(25vw, 15vh, 150px); }
   .badge span { font-size: min(4.6vw, 2.7vh); }
 }
+/* a phone with the bars of the browser: dad's face needs the room more than the buttons do */
+@media (max-height: 740px) and (max-aspect-ratio: 1/1) {
+  .cover { top: calc(var(--safe-t) + 62px); }
+  .logo { font-size: min(27vw, 17vh); }
+  .menu { bottom: calc(var(--safe-b) + 14px); gap: 10px; }
+  .go { min-height: 0; padding: 8px 12px 9px; }
+  .gk .go { font-size: 2.1rem; }
+  .chip { min-height: 0; padding: 5px 6px 7px; }
+  .chip .ico { font-size: 38px; }
+  .chip b { font-size: 1.2rem; }
+}
 @media (max-height: 520px) and (min-aspect-ratio: 1/1) {
   .corner { width: 84px; left: calc(var(--safe-l) + 12px); top: calc(var(--safe-t) + 12px); }
   .corner .gk-home { min-height: 32px; font-size: 0.92rem; }
@@ -249,8 +262,8 @@
   .cover { left: calc(var(--safe-l) + 112px); top: calc(var(--safe-t) + 22px); }
   .logo { font-size: min(13vw, 27vh); }
   .menu { left: calc(var(--safe-l) + 12px); bottom: calc(var(--safe-b) + 14px); width: min(400px, 56vw); gap: 9px; }
-  .go { min-height: 56px; }
-  .gk .go { font-size: 1.9rem; }
+  .go { min-height: 0; padding: 6px 12px 7px; }
+  .gk .go { font-size: 1.8rem; }
   .go small { font-size: 0.84rem; }
   .chip { min-height: 0; padding: 4px 6px 6px; }
   .chip .ico { font-size: 34px; }
@@ -382,7 +395,8 @@
 .result__face { aspect-ratio: 1 / 0.84; border: 4px solid var(--ink); box-shadow: 0 0 0 5px var(--paper), 0 0 0 9px var(--ink), 14px 16px 0 6px rgb(18 11 40 / 0.45); }
 .result__line { position: absolute; left: 50%; bottom: -14px; translate: -50% 50%; rotate: -1deg; font-size: clamp(1rem, 2.6vmin, 1.3rem); text-align: center; max-width: 94%; width: max-content; box-shadow: 4px 4px 0 var(--ink); }
 .result__box { position: relative; width: 100%; max-height: 100%; display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 14px; padding: 24px 22px 22px; border: 4px solid var(--ink); background: radial-gradient(circle, rgb(255 178 40 / 0.36) 0 1.4px, transparent 1.8px) 0 0 / 9px 9px, var(--paper); box-shadow: 9px 9px 0 rgb(18 11 40 / 0.8); }
-.result__text { display: grid; gap: 14px; align-content: start; overflow-y: auto; scrollbar-width: none; margin-top: -8px; padding: 8px 0 3px; }
+.result__text { display: grid; gap: 14px; align-content: start; overflow-y: auto; scrollbar-width: none; margin-top: -8px; padding: 8px 0 12px; mask-image: linear-gradient(#000 calc(100% - 12px), transparent); }
+.result__text + .result__go { margin-top: -9px; }
 .result__title { font: 400 clamp(2.2rem, 6vmin, 3.1rem) / 0.98 var(--gk-display); letter-spacing: 0.02em; text-align: center; text-wrap: balance; }
 .is-lost .result__title { color: var(--red); }
 .medals { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -425,6 +439,28 @@ button.new.is-taken { background: var(--mint); box-shadow: 1px 1px 0 var(--ink);
   .new > .ico, .new > .stk { font-size: 34px; }
   .new small { font-size: 0.76rem; }
   .new b { font-size: 0.9rem; }
+  .result__line { bottom: -26px; translate: -50% 0; max-width: calc(100vw - 44px); }
+}
+@media (max-height: 740px) and (max-aspect-ratio: 1/1) {
+  .result { gap: 30px; padding-top: calc(var(--safe-t) + 16px); padding-bottom: calc(var(--safe-b) + 14px); }
+  .result__dad, .result:has(.news) .result__dad { width: min(56vw, 25vh); }
+  .result__box { gap: 11px; padding: 14px 14px 12px; }
+  .result__text { gap: 9px; }
+  .result__title { font-size: 2rem; }
+  .medal .star { width: 52px; height: 52px; }
+  .medal:nth-child(2) .star { translate: 0 -5px; }
+  .facts div { padding: 2px 0 1px; }
+  .result__go { gap: 10px; }
+  .result__go .gk-btn { min-height: 44px; }
+  .result__go .gk-btn--main { min-height: 52px; font-size: 1.65rem; }
+}
+@media (max-height: 600px) and (max-aspect-ratio: 1/1) {
+  .result { gap: 24px; }
+  .result__dad, .result:has(.news) .result__dad { width: 21vh; }
+  .result__line { font-size: 0.9rem; }
+  .result__title { font-size: 1.7rem; }
+  .medal .star { width: 42px; height: 42px; }
+  .medal small { font-size: 0.74rem; }
 }
 @media (max-height: 520px) and (min-aspect-ratio: 1/1) {
   .result { gap: 22px; padding: calc(var(--safe-t) + 12px) calc(var(--safe-r) + 22px) calc(var(--safe-b) + 12px) calc(var(--safe-l) + 26px); grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr); }
@@ -437,10 +473,19 @@ button.new.is-taken { background: var(--mint); box-shadow: 1px 1px 0 var(--ink);
   .facts dt { font-size: 0.8rem; }
   .facts dd { font-size: 1.1rem; }
   .facts div { padding: 1px 0; }
+  .facts { order: 1; }
   .new > .ico, .new > .stk { font-size: 30px; }
   .result__go { gap: 8px; }
   .result__go .gk-btn { min-height: 40px; }
   .result__go .gk-btn--main { min-height: 44px; font-size: 1.4rem; }
+}
+@media (max-height: 350px) and (min-aspect-ratio: 1/1) {
+  .result__title { font-size: 1.45rem; }
+  .medal .star { width: 34px; height: 34px; }
+  .medal:nth-child(2) .star { translate: 0 -4px; }
+  .new b { font-size: 0.82rem; }
+  .result__go .gk-btn { min-height: 36px; }
+  .result__go .gk-btn--main { min-height: 40px; font-size: 1.3rem; }
 }
 
 /* ---------------------------------------------------------------- modes */
@@ -482,6 +527,20 @@ button.new.is-taken { background: var(--mint); box-shadow: 1px 1px 0 var(--ink);
   .where__q { max-width: none; }
   .where { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .where__room { height: 60px; }
+}
+/* a phone in one hand: nobody plays in two there, and the three pictures need every line */
+@media (max-width: 560px) and (max-aspect-ratio: 1/1) { .where__two { display: none; } }
+@media (max-height: 740px) and (max-aspect-ratio: 1/1) {
+  .mode__text { gap: 2px; bottom: calc(var(--j) + 9px); }
+  .mode__text b { font-size: 1.5rem; }
+  .mode__text > span:nth-child(2) { font-size: 0.84rem; }
+  .mode__best { font-size: 0.76rem; }
+  .where__q { font-size: 1.2rem; }
+}
+@media (max-height: 600px) and (max-aspect-ratio: 1/1) {
+  .mode:not(.is-locked) .mode__best { display: none; }
+  .where__room { height: 46px; }
+  .where__room span { font-size: 0.76rem; }
 }
 @media (max-height: 520px) and (min-aspect-ratio: 1/1) {
   .page { gap: 4px; padding-top: calc(var(--safe-t) + 8px); padding-bottom: calc(var(--safe-b) + 8px); }
@@ -604,7 +663,7 @@ button.new.is-taken { background: var(--mint); box-shadow: 1px 1px 0 var(--ink);
 @media (max-width: 600px) {
   .album__tabs { gap: 5px; }
   .atab { flex: 1; flex-direction: column; justify-content: center; gap: 0; padding: 3px 2px 4px; text-align: center; }
-  .atab b { font-size: 1.02rem; }
+  .atab b { font-size: 1.02rem; line-height: 1.2; }
   .atab .ico { font-size: 30px; }
   .stickers { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .atlas { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 9px; }
@@ -625,6 +684,7 @@ button.new.is-taken { background: var(--mint); box-shadow: 1px 1px 0 var(--ink);
 .gk-sheet--pause .cap { margin: 4px auto 0; text-align: center; }
 .gk-sheet--pause .gk-btn { font-size: 1.3rem; }
 .gk-sheet--pause .gk-btn--main { min-height: 62px; font-size: 1.8rem; }
+@media (max-height: 430px) and (min-aspect-ratio: 1/1) { .gk-sheet--pause { --sheet-w: 520px; } .gk-sheet--pause .gk-btn { min-height: 46px; font-size: 1.16rem; } .gk-sheet--pause .gk-btn--main { min-height: 52px; font-size: 1.5rem; } }
 .gk-sheet--settings { --sheet-w: 470px; }
 .gk-sheet--rack { --sheet-w: 960px; }
 .gk-sheet--rack .rack { padding: 4px 5px 8px 2px; }
