@@ -1,6 +1,6 @@
 import { defineConfig } from 'vitest/config';
 import { VitePWA } from 'vite-plugin-pwa';
-import { g92NotFoundPage, g92Pwa } from './src/kit/pwa.ts';
+import { g92NotFoundPage, g92Pwa, g92Renew } from './src/kit/pwa.ts';
 
 export default defineConfig({
   base: '/komari/',
@@ -13,8 +13,10 @@ export default defineConfig({
         themeColor: '#1d1740',
         backgroundColor: '#1d1740',
         maxFileSizeMB: 3,
+        renew: true,
       }),
     ),
+    g92Renew(),
     g92NotFoundPage('komari'),
   ],
   test: {

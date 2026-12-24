@@ -16,6 +16,7 @@ import { earned, stickerById, STICKERS, type Sticker } from './game/stickers';
 import { recordActivity } from './kit/activity';
 import { GameUi } from './kit/game/ui';
 import { prefersReducedMotion, subscribeSettings } from './kit/settings';
+import { renewWhen } from './kit/game/renew';
 import { Play } from './play';
 import { Theatre } from './scene/theatre';
 import { AlbumScreen, type AlbumTab } from './ui/album';
@@ -120,6 +121,7 @@ export class App {
   }
 
   async boot(): Promise<void> {
+    renewWhen(() => this.ui.current === 'title' && !this.ui.covered);
     this.veil.shut();
     await Promise.all([document.fonts.load('40px Bangers', 'PLESKž'), document.fonts.load('500 18px "Shantell Sans Variable"', 'až'), document.fonts.load('800 18px "Shantell Sans Variable"', 'až')]).catch(() => undefined);
     this.motion();
