@@ -298,9 +298,17 @@ export class App {
     this.words.calm = prefersReducedMotion();
   }
 
-  /** garon.cz/komari/#album, #dum, #rezimy, #koupelna */
+  /** garon.cz/komari/#hrat and #minutovka start right away; #album, #dum, #rezimy, #koupelna */
   private hash(): boolean {
     const id = decodeURIComponent(location.hash.replace(/^#\/?/, ''));
+    if (id === 'hrat') {
+      void this.start({ mode: 'dum', ...this.coming });
+      return true;
+    }
+    if (id === 'minutovka') {
+      void this.start({ mode: 'minuta', room: this.modes.room, night: 0 });
+      return true;
+    }
     if (['dum', 'album', 'rezimy'].includes(id)) {
       this.ui.go('title');
       this.ui.go(id);
@@ -314,13 +322,18 @@ export class App {
 
   // ---------------------------------------------------------------- a night
 
+  /** The night that is on; the last one played when all of them are over. */
+  private get coming(): At {
+    const { last, stars } = this.save.data;
+    return next(stars) ?? { room: last.room, night: last.night };
+  }
+
   /** HRÁT on the cover: straight to the next night, the first time over the story. */
   private setOut(): void {
     const { ui, save } = this;
-    const go = () => void this.openCard(next(save.data.stars) ?? { room: save.data.last.room, night: save.data.last.night });
-    if (save.knows('pribeh:zacatek')) return go();
+    if (save.knows('pribeh:zacatek')) return void this.openCard(this.coming);
     // the very first night starts right after the story: nothing to choose yet
-    ui.go('pribeh', { id: 'zacatek', end: () => void this.start({ mode: 'dum', room: 'kuchyn', night: 0 }) });
+    ui.go('pribeh', { id: 'zacatek', end: () => void this.start({ mode: 'dum', ...this.coming }) });
   }
 
   private async openCard(at: At): Promise<void> {
