@@ -293,7 +293,8 @@ export class Play {
         const [x, y] = this.say(e.bug.p, 0.1);
         words.say(pick(['AU!', 'JAUVAJS!', 'DOVOLTE!', 'TO BOLÍ!']), { kind: 'hit', x, y, size: 1.05, burst: true });
         th.fx.burst(e.bug.p, ['#ffe14d', '#ff4d5e', '#ffffff'], 9, 4.2);
-        th.swarm.of(e.bug.id)!.hit = 0;
+        const view = th.swarm.of(e.bug.id);
+        if (view) view.hit = 0;
         th.jolt(0.6);
         this.stop = 0.07;
         sound.hurt(x);

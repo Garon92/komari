@@ -36,7 +36,7 @@ Hrát se dá i s ovladačem.
 ```bash
 npm install
 npm run dev        # http://localhost:5176/komari/
-npm test           # pravidla, obtížnost, gesta, postup, zvuk a hudba
+npm test           # pravidla, obtížnost, celé noci i se zvukem, gesta, postup a hudba
 npm run typecheck
 npm run build      # dist/ včetně service workeru
 ```

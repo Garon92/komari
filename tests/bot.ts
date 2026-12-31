@@ -26,35 +26,47 @@ function look(place: Place, p: ArrayLike<number>, dx = 0, dy = 0): Ray {
 
 export function play(place: Place, plan: Plan, skill: Skill, seed: number, limit = 400, each?: (n: Night) => void): Night {
   const n = new Night(place, Object.assign(plan, { seed }));
-  const rng = new Rng(seed + 77);
-  const dt = 1 / 30;
-  // what he sees is a fifth of a second old
-  const past = new Map<number, [number, number, number, number, number, number][]>();
-  let think = 1;
+  const hand = player(n, skill, seed);
   let ended = false;
   while (!ended && n.time < limit) {
     each?.(n);
-    n.step(dt);
+    n.step(STEP);
     for (const e of n.take()) if (e.t === 'end') ended = true;
+    hand();
+  }
+  return n;
+}
+
+export const STEP = 1 / 30;
+
+/** His hands over a night somebody else keeps going; to be called after every step. */
+export function player(n: Night, skill: Skill, seed: number): () => void {
+  const rng = new Rng(seed + 77);
+  const dt = STEP;
+  // what he sees is a fifth of a second old
+  const past = new Map<number, [number, number, number, number, number, number][]>();
+  let think = 1;
+  return () => {
+    const { place } = n;
     for (const b of n.bugs) {
       const h = past.get(b.id) ?? (past.set(b.id, []), past.get(b.id)!);
       h.push([...b.p, ...b.v]);
       if (h.length > 7) h.shift();
     }
     think -= dt;
-    if (think > 0 || n.over || n.sleep.state === 'peek') continue;
+    if (think > 0 || n.over || n.sleep.state === 'peek') return;
     think = skill.pace * rng.range(0.75, 1.3);
     const alive = n.bugs.filter((b) => b.state !== 'down' && b.t >= 0 && b.kind.id !== 'svetluska' && b.state !== 'leave' && b.seen > 0.4);
     const f = n.falling[0];
     if (f) {
       n.slap(0, look(place, [f.x, f.y, f.z]));
-      continue;
+      return;
     }
-    if (!alive.length) continue;
+    if (!alive.length) return;
     const onDad = alive.find((b) => b.state === 'suck' || b.state === 'dive' || (b.state === 'stalk' && b.t > 1.4) || b.state === 'sing');
     if (onDad && rng.chance(skill.watch)) {
       n.shoo(0, look(place, onDad.p));
-      continue;
+      return;
     }
     const cost = (b: Bug): number => (b.state === 'sit' ? LOUD[b.stuff] * 0.8 : LOUD.air);
     const careful = rng.chance(skill.care);
@@ -63,17 +75,16 @@ export function play(place: Place, plan: Plan, skill: Skill, seed: number, limit
     if (careful && !covered) {
       // quiet: only what makes no noise, and only while dad sleeps well
       list = list.filter((b) => cost(b) <= 8);
-      if (n.sleep.level > 30) continue;
+      if (n.sleep.level > 30) return;
     }
     const b = careful ? list[0] : list.length ? rng.pick(list) : undefined;
-    if (!b) continue;
+    if (!b) return;
     const [x, y, z, vx, vy] = past.get(b.id)![0]!;
     const s = skill.slip * (b.state === 'sit' ? 0.6 : 1);
     const ray = look(place, [x + vx * 0.2, y + vy * 0.2, z], rng.gauss() * s, rng.gauss() * s);
-    if (careful && !covered && strike(place, ray).thing?.loose) continue;
+    if (careful && !covered && strike(place, ray).thing?.loose) return;
     n.slap(0, ray);
-  }
-  return n;
+  };
 }
 
 export const WIDE = sizeFor(16 / 9);

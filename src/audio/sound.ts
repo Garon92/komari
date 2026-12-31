@@ -287,9 +287,7 @@ export class Sound {
 
   /** The i-th step of the present chord above a note. */
   private step(i: number, above: number): number {
-    const pcs = this.engine.harmony();
-    let m = above;
-    for (let k = 0; ; m++) if (pcs.includes(((m % 12) + 12) % 12) && k++ === i) return m;
+    return this.engine.chordTone(i, above);
   }
 
   /** seconds to the next quarter of a beat */
@@ -349,7 +347,7 @@ export class Sound {
     if (!e.air && e.stuff !== 'air') this.play(`on-${e.stuff}`, { gain: e.covered ? 0.4 : 0.62, pan, vary: 0.06, ...o });
   }
 
-  /** `combo` climbs up the chord of the music. */
+  /** `combo` climbs up the chord of the music; the frog and the lamp catch even without a series, then it is 0. */
   hit(b: Bug, combo: number, x: number): void {
     const pan = side(x);
     this.play('splat', { gain: 0.6, pan, vary: 0.08 });
@@ -367,7 +365,7 @@ export class Sound {
       for (let i = 0; i < 6; i++) this.note('vibes', this.step(i, 62), 0.1 + i * 0.07, 0.9, 0.5);
       return;
     }
-    this.note('vibes', this.step(Math.min(8, combo - 1), 65), wait, 0.35, 0.34 + Math.min(0.16, combo * 0.012));
+    this.note('vibes', this.step(Math.max(0, Math.min(8, combo - 1)), 65), wait, 0.35, 0.34 + Math.min(0.16, combo * 0.012));
     if (b.kind.id === 'zlatak') this.play('sparkle', { gain: 0.5, pan });
   }
 
