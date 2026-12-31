@@ -131,10 +131,10 @@ const RENEW_FILE = 'obnova.js';
  * version does it for them, once: it remembers that by an empty store. A plain address is loaded again; one with
  * a hash needs ?nova, because going to the same address with a hash only scrolls.
  */
-const RENEW = `let before = false;
+const RENEW = (urgent: string): string => `let before = false;
 self.addEventListener('install', () => { before = !!self.registration.active; });
 self.addEventListener('activate', (e) => {
-  const mark = 'g92-obnova ' + self.registration.scope;
+  const mark = 'g92-obnova ' + self.registration.scope${urgent && ` + ' ${urgent}'`};
   e.waitUntil(caches.has(mark).then(async (known) => {
     if (known) return;
     await caches.open(mark);
@@ -149,13 +149,18 @@ self.addEventListener('activate', (e) => {
 });
 `;
 
-/** Vite plugin for \`g92Pwa(app, { renew: true })\`: emits the piece of the worker described above. */
-export function g92Renew() {
+/**
+ * Vite plugin for `g92Pwa(app, { renew: true })`: emits the piece of the worker described above.
+ * `urgent` marks a release that mends something that stops the whole game: open pages of every version before it are
+ * turned over right away, even in the middle of a game, instead of waiting for the title page. Once for each mark.
+ * It stays in place afterwards, there are browsers that have not come back yet.
+ */
+export function g92Renew(o: { urgent?: string } = {}) {
   return {
     name: 'g92-renew',
     apply: 'build' as const,
     generateBundle(this: EmitCtx) {
-      this.emitFile({ type: 'asset', fileName: RENEW_FILE, source: RENEW });
+      this.emitFile({ type: 'asset', fileName: RENEW_FILE, source: RENEW(o.urgent ?? '') });
     },
   };
 }

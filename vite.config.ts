@@ -16,7 +16,8 @@ export default defineConfig({
         renew: true,
       }),
     ),
-    g92Renew(),
+    // the version before froze in the fifth night, nobody should go on playing it
+    g92Renew({ urgent: '2026-12-31' }),
     g92NotFoundPage('komari'),
   ],
   test: {
